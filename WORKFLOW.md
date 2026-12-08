@@ -15,10 +15,14 @@
   - Plus Jakarta Sans typography, readable font scale (`15.5px` base), Light/Dark toggle, and `24px` spacious grid layout.
   - Full **33-group Smart School sidebar menu** with smooth `grid-template-rows` accordion + tree-line dots, plus **Quick Links** mega-menu.
   - 6 tinted KPI cards, segmented Student Attendance + Live Online Users/Staff card, 4-card Ratio Strip, SVG Monthly Fees vs Expenses bar chart, SVG Income & Expense donuts, Session Fee Trend area chart, Admissions & Fee Ledger, and Annual Calendar.
+- **Step 2 (Pushed):** Built **Roles & Permissions** + **Modules Settings** (`assets/js/settings-views.js`) + sidebar/theme upgrades:
+  - **Roles & Permissions:** Add/Edit Role form, searchable Role List with compact icon action buttons (`Assign Permission`, `Edit`, `Delete`), and full 32-category **View / Add / Edit / Delete** permission matrix.
+  - **Modules:** **System** (35), **Student** (25), and **Parent** (24) tabs with live toggles (disabling a System module hides it from the sidebar & Quick Links).
+  - **UI Upgrades:** Purple (`--brand: #7c3aed`) active theme, distinct `18px` icons for all 33 sidebar categories, collapsible **Mini Sidebar** mode, and immediate active highlight on clicked categories/sub-items.
 
-## Doing Next (Step 2+)
-1. **Roles & Permissions (Next):** Super Admin matrix with **4 permissions per module/role: View, Add, Edit, Delete** (controls what each role sees and can do).
-2. **Remaining Admin Modules (One by One, Frontend Only):** Student Information, Fees Collection, Attendance, Income & Expenses, Examinations, Human Resource, Communicate, White-Label Settings, etc.
+## Doing Next (Step 3+)
+1. **Student Information (Next):** Student Details (searchable directory + profile view), Student Admission form, Disabled Students, Categories & Houses.
+2. **Remaining Admin Modules (One by One, Frontend Only):** Fees Collection, Attendance, Income & Expenses, Examinations, Human Resource, Communicate, White-Label Settings, etc.
 3. **User & Parent Panels (After Admin):** Student Panel, Teacher Panel, Parent Panel.
 4. **Backend & Database:** Clean PHP/MySQL (shared-hosting + VPS compatible).
 

@@ -13,7 +13,7 @@ const ADMIN_MENU = [
     open: true,
     active: true,
     items: [
-      { label: "School (Admin)", href: "index.html", active: true },
+      { label: "School (Admin)", view: "dashboard", active: true },
       { label: "Student Panel", soon: "Student Panel (Built after Admin)" },
       { label: "Teacher Panel", soon: "Teacher Panel (Built after Admin)" },
       { label: "Parent Panel", soon: "Parent Panel (Built after Admin)" },
@@ -50,7 +50,7 @@ const ADMIN_MENU = [
   { title: "Front CMS", icon: "globe", items: ["Event", "Gallery", "News", "Media Manager", "Pages", "Menus", "Banner Images"] },
   { title: "Alumni", icon: "users", items: ["Manage Alumni", "Events"] },
   { title: "Reports", icon: "chart", items: ["Student Information", "Finance", "Attendance", "Examinations", "Human Resource", "User Log", "Audit Trail Report"] },
-  { title: "System Setting", icon: "shield", items: ["Roles Permissions (View / Add / Edit / Delete)", "General Setting", "Session Setting", "Notification Setting", "Payment Methods", "Print Header Footer", "Front CMS Setting", "Backup Restore"] },
+  { title: "System Setting", icon: "shield", items: [{ label: "Roles Permissions", view: "roles" }, { label: "Modules", view: "modules" }, "General Setting", "Session Setting", "Notification Setting", "Payment Methods", "Print Header Footer", "Front CMS Setting", "Backup Restore"] },
 ];
 
 const BRANCH_DATA = {
@@ -148,26 +148,54 @@ const ICONS = {
   check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
   file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`,
   book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  desk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><path d="M5 10v10"/><path d="M19 10v10"/><path d="M9 14h6"/></svg>`,
+  play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 16 12 10 15 10 9"/></svg>`,
+  flag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`,
+  branch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9"/></svg>`,
+  video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+  dollar: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  qr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>`,
+  rss: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+  cal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  list: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`,
+  msg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  dl: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>`,
+  box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+  id: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h4"/></svg>`,
+  bus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><circle cx="15" cy="18" r="2"/></svg>`,
+  bed: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/></svg>`,
+  award: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
 };
 
 let branch = "main";
 let ledgerFilter = "All";
 let query = "";
+let currentView = "dashboard";
+let activeMenuGroup = "Dashboard";
+let activeSubLabel = "School (Admin)";
 
 function renderSidebar() {
   const nav = document.getElementById("sidebarNav");
-  nav.innerHTML = ADMIN_MENU.map((g) => {
+  const enabled = (title) => (window.isSystemModuleEnabled ? window.isSystemModuleEnabled(title) : true);
+  nav.innerHTML = ADMIN_MENU.filter((g) => enabled(g.title)).map((g) => {
     const ic = ICONS[g.icon] || ICONS.default;
+    const isGroupActive = g.title === activeMenuGroup;
     const links = g.items
-      .map((item) =>
-        typeof item === "string"
-          ? `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`
-          : `<a href="${item.href || "#"}" class="${item.active ? "sub-active" : ""}" ${item.soon ? `data-soon="${item.soon}"` : ""}>${item.label}</a>`
-      )
+      .map((item) => {
+        const label = typeof item === "string" ? item : item.label;
+        const isSubActive = isGroupActive && label === activeSubLabel;
+        if (typeof item === "string") return `<a href="#" class="${isSubActive ? "sub-active" : ""}" data-soon="${g.title} → ${item}">${item}</a>`;
+        const attr = item.view ? `data-view-link="${item.view}"` : item.soon ? `data-soon="${item.soon}"` : "";
+        return `<a href="#" class="${isSubActive ? "sub-active" : ""}" ${attr}>${item.label}</a>`;
+      })
       .join("");
     return `
-      <div class="nav-group ${g.open ? "open" : ""}">
-        <button class="nav-btn ${g.active ? "active" : ""}" type="button" data-toggle>
+      <div class="nav-group ${g.open || isGroupActive ? "open" : ""}" data-group="${g.title}">
+        <button class="nav-btn ${isGroupActive ? "active" : ""}" type="button" data-toggle title="${g.title}">
           <span class="nav-btn-left">${ic}<span>${g.title}</span></span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
@@ -344,15 +372,44 @@ function renderCalendar() {
 }
 
 function renderQuickLinks() {
-  document.getElementById("megaGrid").innerHTML = ADMIN_MENU.filter((g) => g.title !== "Dashboard")
+  const enabled = (title) => (window.isSystemModuleEnabled ? window.isSystemModuleEnabled(title) : true);
+  document.getElementById("megaGrid").innerHTML = ADMIN_MENU.filter((g) => g.title !== "Dashboard" && enabled(g.title))
     .map(
       (g) => `
     <div class="mega-col">
       <h4>${g.title}</h4>
-      ${g.items.map((item) => `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`).join("")}
+      ${g.items
+        .map((item) =>
+          typeof item === "string"
+            ? `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`
+            : `<a href="#" ${item.view ? `data-view-link="${item.view}"` : `data-soon="${item.soon}"`}>${item.label}</a>`
+        )
+        .join("")}
     </div>`
     )
     .join("");
+}
+
+function switchView(viewName) {
+  currentView = viewName;
+  const titles = { dashboard: "Admin Dashboard", roles: "Roles & Permissions", modules: "Modules" };
+  document.title = `${titles[viewName] || "Admin Dashboard"} — ${SCHOOL_CONFIG.name}`;
+  const owner = ADMIN_MENU.find((g) => g.items.some((i) => typeof i === "object" && i.view === viewName));
+  if (owner) {
+    activeMenuGroup = owner.title;
+    const item = owner.items.find((i) => typeof i === "object" && i.view === viewName);
+    activeSubLabel = item ? item.label : "";
+  }
+  ["dashboard", "roles", "modules"].forEach((v) => {
+    const el = document.getElementById(`view-${v}`);
+    if (el) el.hidden = v !== viewName;
+  });
+  renderSidebar();
+  if (viewName !== "dashboard" && window.renderSettingsView) {
+    window.renderSettingsView(viewName);
+  }
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function showToast(msg) {
@@ -377,7 +434,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("sidebarNav").addEventListener("click", (e) => {
     const toggle = e.target.closest("[data-toggle]");
-    if (toggle) toggle.closest(".nav-group").classList.toggle("open");
+    if (toggle) {
+      const group = toggle.closest(".nav-group");
+      activeMenuGroup = group.dataset.group;
+      activeSubLabel = "";
+      document.querySelectorAll("#sidebarNav .nav-btn.active").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("#sidebarNav .nav-sub a.sub-active").forEach((a) => a.classList.remove("sub-active"));
+      toggle.classList.add("active");
+      if (document.body.classList.contains("sidebar-mini")) {
+        document.body.classList.remove("sidebar-mini");
+        group.classList.add("open");
+      } else {
+        group.classList.toggle("open");
+      }
+      return;
+    }
+    const subLink = e.target.closest(".nav-sub a");
+    if (subLink) {
+      const group = subLink.closest(".nav-group");
+      activeMenuGroup = group.dataset.group;
+      activeSubLabel = subLink.textContent.trim();
+      document.querySelectorAll("#sidebarNav .nav-btn.active").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("#sidebarNav .nav-sub a.sub-active").forEach((a) => a.classList.remove("sub-active"));
+      subLink.classList.add("sub-active");
+      group.querySelector(".nav-btn")?.classList.add("active");
+    }
+  });
+
+  document.getElementById("sidebarCollapseBtn").addEventListener("click", () => {
+    document.body.classList.toggle("sidebar-mini");
   });
 
   const mega = document.getElementById("megaModal");
@@ -418,6 +503,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.body.addEventListener("click", (e) => {
+    const viewLink = e.target.closest("[data-view-link]");
+    if (viewLink) {
+      e.preventDefault();
+      mega.classList.remove("open");
+      switchView(viewLink.dataset.viewLink);
+      return;
+    }
     const soon = e.target.closest("[data-soon]");
     if (soon) {
       e.preventDefault();
