@@ -4,15 +4,18 @@ const PERM_ACTIONS = ["view", "add", "edit", "delete"];
 
 const toKey = (str) => str.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
-const PERMISSION_MODULES = ADMIN_MENU.filter((g) => g.title !== "Dashboard").map((g) => ({
+const PERMISSION_MODULES = window.SMART_SCHOOL_PERMISSIONS || ADMIN_MENU.filter((g) => g.title !== "Dashboard").map((g) => ({
   module: g.title,
   features: g.items.map((item) => {
     const label = typeof item === "string" ? item : item.label;
-    return { key: `${toKey(g.title)}_${toKey(label)}`, label };
+    return { key: `${toKey(g.title)}_${toKey(label)}`, label, actions: PERM_ACTIONS };
   }),
 }));
 
-const ALL_PERM_SLOTS = PERMISSION_MODULES.reduce((sum, g) => sum + g.features.length * PERM_ACTIONS.length, 0);
+const ALL_PERM_SLOTS = PERMISSION_MODULES.reduce(
+  (sum, g) => sum + g.features.reduce((fs, f) => fs + (f.actions ? f.actions.length : PERM_ACTIONS.length), 0),
+  0
+);
 
 const ACTION_ICONS = {
   perm: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
@@ -26,7 +29,7 @@ function buildPresetPerms(mode) {
   const accountantMods = new Set(["Fees Collection", "Income", "Expenses", "Reports"]);
   PERMISSION_MODULES.forEach((g) => {
     g.features.forEach((f) => {
-      PERM_ACTIONS.forEach((act) => {
+      (f.actions || PERM_ACTIONS).forEach((act) => {
         const k = `${f.key}.${act}`;
         if (mode === "all") perms[k] = true;
         else if (mode === "view") perms[k] = act === "view";
@@ -358,6 +361,7 @@ function renderPermissionMatrix(root) {
         <td class="perm-module-cell">${fi === 0 ? group.module : ""}</td>
         <td>${f.label}</td>
         ${PERM_ACTIONS.map((act) => {
+          if (f.actions && !f.actions.includes(act)) return `<td class="center"></td>`;
           const key = `${f.key}.${act}`;
           const checked = role.perms[key] ? "checked" : "";
           return `<td class="center"><input class="perm-check" type="checkbox" data-perm-key="${key}" ${checked} aria-label="${f.label} ${act}" /></td>`;

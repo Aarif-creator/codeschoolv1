@@ -24,10 +24,16 @@
   - **Student Details:** Class/Section/Keyword filter, List View & Details View toggle, CSV export, instant CSS tooltips, and full **8-tab Student Profile** (`Profile`, `Fees`, `Exam`, `CBSE Exam`, `Attendance`, `Documents`, `Timeline`, `Behaviour`) + `Login Details` & `Suspend` modals.
   - **Student Admission (Add & Edit):** 4-section form with Father/Mother/Other guardian auto-fill and Fee Group/Discount checkboxes.
   - **Disabled Students, Online Admission, Multi Class Student, Bulk Delete, Student Categories, Student House, Disable Reason:** All 9 screens wired and interactive with mock state.
+- **Step 4:** Built full **Fees Collection** module (`assets/js/fees-views.js`) + Smart School **Role Permissions** upgrade (`assets/js/permissions-data.js`):
+  - **Collect Fees:** Student list filter, Student Fees detail ledger, single/multi-select **Collect Fee** modal, and **Receipt** print preview modal (`Print`, `Print Selected`, `$ Collect & Print`).
+  - **Offline Bank Payments:** Searchable requests list + **Payment Details** approve/reject modal.
+  - **Search Fees Payment & Search Due Fees:** Payment ID lookup (with Receipt/View) and Due Fees filter jumping straight to Collect Fees.
+  - **Fees Master + Assign Fees Group, Quick Fees, Fees Group, Fees Type, Fees Discount, Fees Carry Forward (with Delete Carry Forward), Fees Reminder:** All 11 Fees Collection screens wired and interactive.
+  - **Role Permissions Matrix:** Upgraded to Smart School v7.3's exact **30 modules / 244 features / 528 action slots** (`View / Add / Edit / Delete` per-feature).
 
-## Doing Next (Step 4+)
-1. **Fees Collection (Next):** Collect Fees, Offline Bank Payments, Search Fees Payment, Search Due Fees, Fees Master/Group/Type/Discount.
-2. **Remaining Admin Modules (One by One, Frontend Only):** Fees Collection, Attendance, Income & Expenses, Examinations, Human Resource, Communicate, White-Label Settings, etc.
+## Doing Next (Step 5+)
+1. **Income & Expenses (Recommended Next):** Add/Search Income, Income Head, Add/Search Expense, Expense Head (completes the finance loop right after Fees Collection).
+2. **Remaining Admin Modules (One by One, Frontend Only):** Attendance, Examinations, Front Office, Human Resource, Communicate, White-Label Settings, etc.
 3. **User & Parent Panels (After Admin):** Student Panel, Teacher Panel, Parent Panel.
 4. **Backend & Database:** Clean PHP/MySQL (shared-hosting + VPS compatible).
 

@@ -35,7 +35,23 @@ const ADMIN_MENU = [
       { label: "Disable Reason", view: "disable-reason" },
     ],
   },
-  { title: "Fees Collection", icon: "card", items: ["Collect Fees", "Offline Bank Payments", "Search Fees Payment", "Search Due Fees", "Fees Master", "Quick Fees", "Fees Group", "Fees Type", "Fees Discount", "Fees Reminder"] },
+  {
+    title: "Fees Collection",
+    icon: "card",
+    items: [
+      { label: "Collect Fees", view: "collect-fees" },
+      { label: "Offline Bank Payments", view: "offline-payments" },
+      { label: "Search Fees Payment", view: "search-fees-payment" },
+      { label: "Search Due Fees", view: "search-due-fees" },
+      { label: "Fees Master", view: "fees-master" },
+      { label: "Quick Fees", view: "quick-fees" },
+      { label: "Fees Group", view: "fees-group" },
+      { label: "Fees Type", view: "fees-type" },
+      { label: "Fees Discount", view: "fees-discount" },
+      { label: "Fees Carry Forward", view: "fees-carry-forward" },
+      { label: "Fees Reminder", view: "fees-reminder" },
+    ],
+  },
   { title: "Online Course", icon: "play", items: ["Online Course", "Question Bank", "Offline Payment", "Course Category", "Online Course Report", "Setting"] },
   { title: "Behaviour Records", icon: "flag", items: ["Assign Incident", "Incidents", "Reports", "Setting"] },
   { title: "Multi Branch", icon: "branch", items: ["Overview", "Report", "Setting"] },
@@ -440,6 +456,17 @@ function switchView(viewName) {
     "multi-class",
     "bulk-delete",
     "disable-reason",
+    "collect-fees",
+    "offline-payments",
+    "search-fees-payment",
+    "search-due-fees",
+    "fees-master",
+    "quick-fees",
+    "fees-group",
+    "fees-type",
+    "fees-discount",
+    "fees-carry-forward",
+    "fees-reminder",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -447,6 +474,8 @@ function switchView(viewName) {
   renderSidebar();
   if (["roles", "modules"].includes(viewName) && window.renderSettingsView) {
     window.renderSettingsView(viewName);
+  } else if (["collect-fees", "offline-payments", "search-fees-payment", "search-due-fees", "fees-master", "quick-fees", "fees-group", "fees-type", "fees-discount", "fees-carry-forward", "fees-reminder"].includes(viewName) && window.renderFeesView) {
+    window.renderFeesView(viewName);
   } else if (viewName !== "dashboard" && window.renderStudentView) {
     window.renderStudentView(viewName);
   }
