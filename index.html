@@ -4,89 +4,186 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard — CodeSchool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/app.css" />
 </head>
 <body>
-  <div class="layout">
+  <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-mark" id="brandMark">CS</div>
-        <span id="brandName">CodeSchool</span>
+      <div class="brand-bar">
+        <div class="brand-id">
+          <div class="brand-logo" id="brandLogo">CS</div>
+          <span id="brandName">CodeSchool</span>
+        </div>
+        <span class="badge b-paid">v1</span>
       </div>
 
-      <nav class="nav-scroll">
-        <div class="nav-group-label">Overview</div>
-        <a class="nav-item active" href="index.html">
-          <span>Admin Dashboard</span>
-        </a>
-
-        <div class="nav-group-label">Admin Modules (Next)</div>
-        <a class="nav-item" href="#" data-soon="Roles & Permissions (View/Add/Edit/Delete)">
-          <span>Roles &amp; Permissions</span>
-          <span class="nav-tag">Next</span>
-        </a>
-        <a class="nav-item" href="#" data-soon="Students">
-          <span>Students</span>
-          <span class="nav-tag">Soon</span>
-        </a>
-        <a class="nav-item" href="#" data-soon="Staff & Teachers">
-          <span>Staff &amp; Teachers</span>
-          <span class="nav-tag">Soon</span>
-        </a>
-        <a class="nav-item" href="#" data-soon="Attendance">
-          <span>Attendance</span>
-          <span class="nav-tag">Soon</span>
-        </a>
-        <a class="nav-item" href="#" data-soon="Fees & Finance">
-          <span>Fees &amp; Finance</span>
-          <span class="nav-tag">Soon</span>
-        </a>
-        <a class="nav-item" href="#" data-soon="Exams & Results">
-          <span>Exams &amp; Results</span>
-          <span class="nav-tag">Soon</span>
-        </a>
-        <a class="nav-item" href="#" data-soon="White-Label Settings">
-          <span>White-Label Settings</span>
-          <span class="nav-tag">Soon</span>
-        </a>
-      </nav>
-
-      <div class="sidebar-footer" id="sessionLabel">
-        Session 2026-27 • Super Admin
+      <div class="sidebar-top-tools">
+        <div class="sidebar-user">
+          <div class="avatar">AK</div>
+          <div>
+            <div class="user-name" id="adminName">Aarif Khan</div>
+            <div class="user-role" id="adminRole">Super Admin</div>
+          </div>
+        </div>
+        <button class="quick-links-trigger" id="openQuickLinks" type="button">
+          <span>Quick Links (All Modules)</span>
+          <span>&#9783;</span>
+        </button>
       </div>
+
+      <nav class="nav-scroll" id="sidebarNav"></nav>
     </aside>
 
-    <div class="main">
+    <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
           <button class="menu-btn" id="menuBtn" type="button">Menu</button>
-          <input class="search-box" id="searchInput" type="search" placeholder="Search student ID, name, class..." />
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="search-input" id="searchInput" type="search" placeholder="Search by student name, ID, class..." />
+          </div>
+          <select class="select-clean" id="branchSelect" aria-label="Campus">
+            <option value="main">Main Campus</option>
+            <option value="north">North Wing</option>
+          </select>
+          <select class="select-clean" aria-label="Session">
+            <option>Session 2026-27</option>
+            <option>Session 2025-26</option>
+          </select>
         </div>
+
         <div class="topbar-right">
+          <div class="online-pill">
+            <span class="pulse"></span>
+            <span class="num" id="onlineTop">42 users • 18 staff online</span>
+          </div>
           <button class="btn" id="themeBtn" type="button">Dark</button>
-          <button class="btn btn-primary" type="button" data-soon="Quick Add Student">+ New Admission</button>
-          <div class="avatar" title="Super Admin">SA</div>
+          <button class="btn btn-primary" type="button" data-soon="Fees Collection → Collect Fees">+ Collect Fee</button>
         </div>
       </header>
 
-      <main class="content">
-        <div class="page-header">
+      <main class="page-body">
+        <div class="page-head">
           <div>
             <h1 class="page-title">Admin Dashboard</h1>
-            <p class="page-sub">School overview, live attendance snapshot, and fee collection.</p>
+            <p class="page-sub">School &rarr; Manage fees, expenses, admissions, student &amp; staff attendance, and online activity.</p>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn" type="button" data-soon="Export Summary">Export</button>
+          <div style="display:flex;gap:10px;">
+            <button class="btn" type="button" data-soon="Student Information → Student Admission">+ New Admission</button>
+            <button class="btn" type="button" data-soon="System Setting → Roles Permissions">Role Permissions</button>
           </div>
         </div>
 
-        <section class="stats-grid" id="statsGrid"></section>
+        <section class="top-bento">
+          <div class="kpi-grid-6" id="kpiGrid6"></div>
 
-        <section class="grid-2">
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Recent Admissions &amp; Fees</h2>
-              <span class="nav-tag">Mock Data</span>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Student Attendance</div>
+                <div class="panel-sub" id="attSubtitle">1,086 / 1,248 students present today</div>
+              </div>
+              <span class="badge b-paid">Today</span>
+            </div>
+            <div class="panel-body">
+              <div class="seg-bar">
+                <div class="seg seg-present" id="segPresent" style="width:87%"></div>
+                <div class="seg seg-absent" id="segAbsent" style="width:6%"></div>
+                <div class="seg seg-late" id="segLate" style="width:4%"></div>
+                <div class="seg seg-half" id="segHalf" style="width:3%"></div>
+              </div>
+              <div class="att-rows">
+                <div class="att-row"><span class="att-left"><span class="sq" style="background:var(--brand)"></span>Present</span><span class="att-val num" id="valPresent">87%</span></div>
+                <div class="att-row"><span class="att-left"><span class="sq" style="background:var(--orange)"></span>Absent</span><span class="att-val num" id="valAbsent">6%</span></div>
+                <div class="att-row"><span class="att-left"><span class="sq" style="background:var(--purple)"></span>Late</span><span class="att-val num" id="valLate">4%</span></div>
+                <div class="att-row"><span class="att-left"><span class="sq" style="background:#22c55e"></span>Half Day</span><span class="att-val num" id="valHalf">3%</span></div>
+              </div>
+              <div class="online-box num" id="onlineBottom"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ratio-strip" id="ratioStrip"></section>
+
+        <section class="chart-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Fees Collection &amp; Expenses (Monthly)</div>
+                <div class="panel-sub">June – December 2026 comparison</div>
+              </div>
+              <span class="badge b-pending">2026</span>
+            </div>
+            <div class="panel-body">
+              <div class="chart-legend">
+                <span><span class="dot" style="background:var(--brand)"></span>Fees Collected</span>
+                <span><span class="dot" style="background:var(--orange)"></span>Expenses</span>
+              </div>
+              <div class="svg-box" id="barChartBox"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Income Breakdown</div>
+                <div class="panel-sub">December 2026 sources</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="donut-wrap">
+                <div id="incomeDonutSvg"></div>
+                <div class="donut-legend" id="incomeDonutLegend"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="chart-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Session 2026-27 Fee Trend</div>
+                <div class="panel-sub">Cumulative collection curve</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="svg-box" id="areaChartBox"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Expense Breakdown</div>
+                <div class="panel-sub">December 2026 categories</div>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="donut-wrap">
+                <div id="expenseDonutSvg"></div>
+                <div class="donut-legend" id="expenseDonutLegend"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">Admissions &amp; Fee Ledger</div>
+                <div class="panel-sub">Latest student admissions and fee payments</div>
+              </div>
+              <div class="tabs">
+                <button class="tab-btn active" type="button" data-filter="All">All</button>
+                <button class="tab-btn" type="button" data-filter="Paid">Paid</button>
+                <button class="tab-btn" type="button" data-filter="Pending">Pending</button>
+                <button class="tab-btn" type="button" data-filter="Overdue">Overdue</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table>
@@ -94,24 +191,46 @@
                   <tr>
                     <th>ID</th>
                     <th>Student</th>
-                    <th>Class</th>
+                    <th>Type</th>
                     <th>Amount</th>
                     <th>Status</th>
+                    <th style="text-align:right">Action</th>
                   </tr>
                 </thead>
-                <tbody id="recentTableBody"></tbody>
+                <tbody id="ledgerBody"></tbody>
               </table>
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <h2 class="card-title">Notices &amp; Activity</h2>
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Annual Calendar</div>
+              <span class="panel-sub">December 2026</span>
             </div>
-            <div class="list-body" id="noticesList"></div>
+            <div class="panel-body">
+              <div class="cal-grid" id="miniCal"></div>
+              <div class="cal-events">
+                <div><strong>Dec 12:</strong> Parent-Teacher Meeting</div>
+                <div><strong>Dec 18:</strong> Term 2 Examinations Begin</div>
+                <div><strong>Dec 24:</strong> Winter Break Starts</div>
+              </div>
+            </div>
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <div class="mega-overlay" id="megaModal" role="dialog" aria-modal="true" aria-label="Quick Links">
+    <div class="mega-card">
+      <div class="mega-head">
+        <div>
+          <strong>Quick Links — All Admin Modules</strong>
+          <span class="panel-sub" style="margin-left:10px;">Every module in CodeSchool Admin</span>
+        </div>
+        <button class="btn btn-sm" id="closeQuickLinks" type="button">Close</button>
+      </div>
+      <div class="mega-grid" id="megaGrid"></div>
     </div>
   </div>
 

@@ -1,93 +1,356 @@
-// White-label config: change these 3 values to rebrand for any client.
 const SCHOOL_CONFIG = {
   name: "CodeSchool",
   shortCode: "CS",
-  session: "2026-27",
-  roleLabel: "Super Admin",
+  adminName: "Aarif Khan",
+  adminRole: "Super Admin",
 };
 
-const DASHBOARD_DATA = {
-  stats: [
-    { label: "Total Students", value: "1,248", trend: "+4.2% this term", tone: "trend-up" },
-    { label: "Active Staff", value: "86", trend: "94% present today", tone: "trend-info" },
-    { label: "Monthly Fee Collected", value: "$42,850", trend: "89% of target", tone: "trend-up" },
-    { label: "Today Attendance", value: "96.4%", trend: "1,203 / 1,248 present", tone: "trend-info" },
-  ],
-  recentRecords: [
-    { id: "ADM-1042", name: "Aarav Sharma", className: "Grade 8 - A", feeStatus: "Paid", amount: "$320" },
-    { id: "ADM-1043", name: "Maya Patel", className: "Grade 6 - B", feeStatus: "Pending", amount: "$280" },
-    { id: "ADM-1044", name: "Liam Brooks", className: "Grade 10 - A", feeStatus: "Paid", amount: "$410" },
-    { id: "ADM-1045", name: "Zoya Khan", className: "Grade 4 - C", feeStatus: "Overdue", amount: "$250" },
-    { id: "ADM-1046", name: "Noah Chen", className: "Grade 9 - B", feeStatus: "Paid", amount: "$380" },
-  ],
-  notices: [
-    { title: "Term 2 Exam Schedule", meta: "Academic • Posted 2h ago" },
-    { title: "Fee Reminder Batch #14", meta: "Finance • Scheduled 5:00 PM" },
-    { title: "Staff Role Audit", meta: "Permissions • 4 modules active" },
-  ],
+// Full Smart School Admin Sidebar Menu (all modules)
+const ADMIN_MENU = [
+  {
+    title: "Dashboard",
+    icon: "home",
+    open: true,
+    active: true,
+    items: [
+      { label: "School (Admin)", href: "index.html", active: true },
+      { label: "Student Panel", soon: "Student Panel (Built after Admin)" },
+      { label: "Teacher Panel", soon: "Teacher Panel (Built after Admin)" },
+      { label: "Parent Panel", soon: "Parent Panel (Built after Admin)" },
+    ],
+  },
+  { title: "Front Office", icon: "desk", items: ["Admission Enquiry", "Visitor Book", "Phone Call Log", "Postal Dispatch", "Postal Receive", "Complain", "Setup Front Office"] },
+  { title: "Student Information", icon: "grad", items: ["Student Details", "Student Admission", "Online Admission", "Disabled Students", "Multi Class Student", "Bulk Delete", "Student Categories", "Student House"] },
+  { title: "Fees Collection", icon: "card", items: ["Collect Fees", "Offline Bank Payments", "Search Fees Payment", "Search Due Fees", "Fees Master", "Quick Fees", "Fees Group", "Fees Type", "Fees Discount", "Fees Reminder"] },
+  { title: "Online Course", icon: "play", items: ["Online Course", "Question Bank", "Offline Payment", "Course Category", "Online Course Report", "Setting"] },
+  { title: "Behaviour Records", icon: "flag", items: ["Assign Incident", "Incidents", "Reports", "Setting"] },
+  { title: "Multi Branch", icon: "branch", items: ["Overview", "Report", "Setting"] },
+  { title: "Gmeet Live Classes", icon: "video", items: ["Live Classes", "Live Meeting", "Live Classes Report", "Setting"] },
+  { title: "Zoom Live Classes", icon: "video", items: ["Live Meeting", "Live Classes", "Live Classes Report", "Setting"] },
+  { title: "Income", icon: "dollar", items: ["Add Income", "Search Income", "Income Head"] },
+  { title: "Expenses", icon: "receipt", items: ["Add Expense", "Search Expense", "Expense Head"] },
+  { title: "QR Code Attendance", icon: "qr", items: ["Attendance", "Setting"] },
+  { title: "CBSE Examination", icon: "file", items: ["Exam", "Exam Schedule", "Print Marksheet", "Assign Observation", "Template"] },
+  { title: "Examinations", icon: "file", items: ["Exam Group", "Exam Schedule", "Exam Result", "Design Admit Card", "Print Admit Card", "Marks Grade"] },
+  { title: "Attendance", icon: "check", items: ["Student Attendance", "Approve Leave", "Attendance By Date"] },
+  { title: "Online Examinations", icon: "rss", items: ["Online Exam", "Question Bank"] },
+  { title: "Academics", icon: "book", items: ["Class Timetable", "Teachers Timetable", "Assign Class Teacher", "Promote Students", "Subject Group", "Subjects", "Class", "Sections"] },
+  { title: "Annual Calendar", icon: "cal", items: ["Annual Calendar", "Holiday Type"] },
+  { title: "Lesson Plan", icon: "list", items: ["Copy Old Lessons", "Manage Lesson Plan", "Manage Syllabus Status", "Lesson", "Topic"] },
+  { title: "Human Resource", icon: "users", items: ["Staff Directory", "Staff Attendance", "Payroll", "Approve Leave Request", "Department", "Designation", "Disabled Staff"] },
+  { title: "Communicate", icon: "msg", items: ["Notice Board", "Send Email", "Send SMS", "Email / SMS Log", "Whatsapp Messaging", "Email Template", "SMS Template"] },
+  { title: "Download Center", icon: "dl", items: ["Upload/Share Content", "Content Share List", "Video Tutorial", "Content Type"] },
+  { title: "Homework", icon: "edit", items: ["Add Homework", "Daily Assignment"] },
+  { title: "Library", icon: "book", items: ["Book List", "Issue - Return", "Add Student", "Add Staff Member"] },
+  { title: "Inventory", icon: "box", items: ["Issue Item", "Add Item Stock", "Add Item", "Item Category", "Item Store", "Item Supplier"] },
+  { title: "Student CV", icon: "id", items: ["Build CV", "Download CV"] },
+  { title: "Transport", icon: "bus", items: ["Fees Master", "Pickup Point", "Routes", "Vehicles", "Assign Vehicle", "Student Transport Fees"] },
+  { title: "Hostel", icon: "bed", items: ["Hostel Rooms", "Room Type", "Hostel"] },
+  { title: "Certificate", icon: "award", items: ["Transfer Certificate", "Student Certificate", "Generate Certificate", "Student ID Card", "Staff ID Card"] },
+  { title: "Front CMS", icon: "globe", items: ["Event", "Gallery", "News", "Media Manager", "Pages", "Menus", "Banner Images"] },
+  { title: "Alumni", icon: "users", items: ["Manage Alumni", "Events"] },
+  { title: "Reports", icon: "chart", items: ["Student Information", "Finance", "Attendance", "Examinations", "Human Resource", "User Log", "Audit Trail Report"] },
+  { title: "System Setting", icon: "shield", items: ["Roles Permissions (View / Add / Edit / Delete)", "General Setting", "Session Setting", "Notification Setting", "Payment Methods", "Print Header Footer", "Front CMS Setting", "Backup Restore"] },
+];
+
+const BRANCH_DATA = {
+  main: {
+    label: "Main Campus",
+    kpis: [
+      { title: "Total Students", value: "1,248", delta: "+38 new admissions", tone: "meta-up", tint: "tint-orange", ic: "ic-orange", icon: "users" },
+      { title: "Active Staff", value: "86", delta: "82 present today", tone: "meta-up", tint: "tint-blue", ic: "ic-blue", icon: "briefcase" },
+      { title: "Online Now", value: "60", delta: "42 users • 18 staff", tone: "meta-up", tint: "tint-purple", ic: "ic-purple", icon: "wifi" },
+      { title: "Fee Collected (Dec)", value: "$48,920", delta: "91% of $53.6k target", tone: "meta-up", tint: "tint-teal", ic: "ic-teal", icon: "card" },
+      { title: "Expenses (Dec)", value: "$14,310", delta: "Payroll, utilities, lab", tone: "meta-warn", tint: "tint-green", ic: "ic-green", icon: "receipt" },
+      { title: "Net Balance", value: "$34,610", delta: "+12.4% vs November", tone: "meta-up", tint: "tint-sky", ic: "ic-sky", icon: "wallet" },
+    ],
+    ratios: [
+      { label: "Fees Awaiting Payment", val: "24 / 180", pct: 13, color: "var(--sky)" },
+      { label: "Converted Leads", val: "18 / 45", pct: 40, color: "var(--orange)" },
+      { label: "Staff Approved Leave", val: "4 / 86", pct: 5, color: "var(--purple)" },
+      { label: "Student Approved Leave", val: "18 / 1,248", pct: 2, color: "var(--emerald)" },
+    ],
+    attendance: { present: 87, absent: 6, late: 4, half: 3, presentCount: "1,086 / 1,248", staffOnline: "18 / 86", usersOnline: "42" },
+    monthlyBars: [
+      { m: "Jun", fee: 34, exp: 14 }, { m: "Jul", fee: 39, exp: 15 }, { m: "Aug", fee: 44, exp: 16 },
+      { m: "Sep", fee: 41, exp: 14 }, { m: "Oct", fee: 46, exp: 15 }, { m: "Nov", fee: 43, exp: 17 },
+      { m: "Dec", fee: 49, exp: 14 },
+    ],
+    incomeSlices: [
+      { label: "Tuition Fees", val: 32400, color: "#0d9488" },
+      { label: "Admissions", val: 8900, color: "#f59e0b" },
+      { label: "Transport", val: 4620, color: "#6366f1" },
+      { label: "Donations & Misc", val: 3000, color: "#10b981" },
+    ],
+    expenseSlices: [
+      { label: "Staff Payroll", val: 9400, color: "#6366f1" },
+      { label: "Utilities & Rent", val: 2350, color: "#0ea5e9" },
+      { label: "Lab & Stationery", val: 1560, color: "#f97316" },
+      { label: "Maintenance", val: 1000, color: "#a855f7" },
+    ],
+  },
+  north: {
+    label: "North Wing",
+    kpis: [
+      { title: "Total Students", value: "740", delta: "+21 new admissions", tone: "meta-up", tint: "tint-orange", ic: "ic-orange", icon: "users" },
+      { title: "Active Staff", value: "52", delta: "49 present today", tone: "meta-up", tint: "tint-blue", ic: "ic-blue", icon: "briefcase" },
+      { title: "Online Now", value: "35", delta: "24 users • 11 staff", tone: "meta-up", tint: "tint-purple", ic: "ic-purple", icon: "wifi" },
+      { title: "Fee Collected (Dec)", value: "$29,400", delta: "86% of $34k target", tone: "meta-up", tint: "tint-teal", ic: "ic-teal", icon: "card" },
+      { title: "Expenses (Dec)", value: "$9,850", delta: "Transport & payroll", tone: "meta-warn", tint: "tint-green", ic: "ic-green", icon: "receipt" },
+      { title: "Net Balance", value: "$19,550", delta: "+8.1% vs November", tone: "meta-up", tint: "tint-sky", ic: "ic-sky", icon: "wallet" },
+    ],
+    ratios: [
+      { label: "Fees Awaiting Payment", val: "16 / 110", pct: 15, color: "var(--sky)" },
+      { label: "Converted Leads", val: "11 / 28", pct: 39, color: "var(--orange)" },
+      { label: "Staff Approved Leave", val: "3 / 52", pct: 6, color: "var(--purple)" },
+      { label: "Student Approved Leave", val: "12 / 740", pct: 2, color: "var(--emerald)" },
+    ],
+    attendance: { present: 84, absent: 8, late: 5, half: 3, presentCount: "622 / 740", staffOnline: "11 / 52", usersOnline: "24" },
+    monthlyBars: [
+      { m: "Jun", fee: 21, exp: 9 }, { m: "Jul", fee: 24, exp: 10 }, { m: "Aug", fee: 27, exp: 11 },
+      { m: "Sep", fee: 25, exp: 9 }, { m: "Oct", fee: 28, exp: 10 }, { m: "Nov", fee: 26, exp: 10 },
+      { m: "Dec", fee: 29, exp: 10 },
+    ],
+    incomeSlices: [
+      { label: "Tuition Fees", val: 20100, color: "#0d9488" },
+      { label: "Admissions", val: 4800, color: "#f59e0b" },
+      { label: "Transport", val: 3100, color: "#6366f1" },
+      { label: "Misc", val: 1400, color: "#10b981" },
+    ],
+    expenseSlices: [
+      { label: "Staff Payroll", val: 6200, color: "#6366f1" },
+      { label: "Transport Fuel", val: 1850, color: "#0ea5e9" },
+      { label: "Supplies", val: 1100, color: "#f97316" },
+      { label: "Maintenance", val: 700, color: "#a855f7" },
+    ],
+  },
 };
 
-function initDashboard() {
-  document.getElementById("brandName").textContent = SCHOOL_CONFIG.name;
-  document.getElementById("brandMark").textContent = SCHOOL_CONFIG.shortCode;
-  document.getElementById("sessionLabel").textContent = `Session ${SCHOOL_CONFIG.session} • ${SCHOOL_CONFIG.roleLabel}`;
+const LEDGER_ROWS = [
+  { id: "ADM-1042", student: "Aarav Sharma", grade: "Grade 8 - A", type: "Tuition Fee", amount: "$320", status: "Paid" },
+  { id: "ADM-1043", student: "Maya Patel", grade: "Grade 6 - B", type: "New Admission", amount: "$480", status: "Pending" },
+  { id: "ADM-1044", student: "Liam Brooks", grade: "Grade 10 - A", type: "Exam + Tuition", amount: "$410", status: "Paid" },
+  { id: "ADM-1045", student: "Zoya Khan", grade: "Grade 4 - C", type: "Transport + Fee", amount: "$250", status: "Overdue" },
+  { id: "ADM-1046", student: "Noah Chen", grade: "Grade 9 - B", type: "Tuition Fee", amount: "$380", status: "Paid" },
+];
 
-  renderStats();
-  renderTable(DASHBOARD_DATA.recentRecords);
-  renderNotices();
-  bindEvents();
+const ICONS = {
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  briefcase: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+  wifi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+  card: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+  receipt: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>`,
+  wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
+  default: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  grad: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`,
+  book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+};
+
+let branch = "main";
+let ledgerFilter = "All";
+let query = "";
+
+function renderSidebar() {
+  const nav = document.getElementById("sidebarNav");
+  nav.innerHTML = ADMIN_MENU.map((g) => {
+    const ic = ICONS[g.icon] || ICONS.default;
+    const links = g.items
+      .map((item) =>
+        typeof item === "string"
+          ? `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`
+          : `<a href="${item.href || "#"}" class="${item.active ? "sub-active" : ""}" ${item.soon ? `data-soon="${item.soon}"` : ""}>${item.label}</a>`
+      )
+      .join("");
+    return `
+      <div class="nav-group ${g.open ? "open" : ""}">
+        <button class="nav-btn ${g.active ? "active" : ""}" type="button" data-toggle>
+          <span class="nav-btn-left">${ic}<span>${g.title}</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <div class="nav-sub"><div class="nav-sub-inner">${links}</div></div>
+      </div>`;
+  }).join("");
 }
 
-function renderStats() {
-  const container = document.getElementById("statsGrid");
-  container.innerHTML = DASHBOARD_DATA.stats
+function renderBarSvg(points) {
+  const w = 640, h = 210, padL = 42, padB = 28, padT = 14;
+  const plotH = h - padB - padT;
+  const maxV = 60;
+  const step = (w - padL - 20) / points.length;
+
+  let grid = "";
+  [0, 15, 30, 45, 60].forEach((val) => {
+    const y = padT + plotH - (val / maxV) * plotH;
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - 10}" y2="${y}" stroke="var(--border)" stroke-dasharray="4 4"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink-muted)">$${val}k</text>`;
+  });
+
+  let bars = "";
+  points.forEach((p, i) => {
+    const x = padL + i * step + step * 0.22;
+    const fh = (p.fee / maxV) * plotH;
+    const eh = (p.exp / maxV) * plotH;
+    bars += `<rect x="${x}" y="${padT + plotH - fh}" width="18" height="${fh}" rx="4" fill="var(--brand)"><title>${p.m} Fee: $${p.fee}k</title></rect>`;
+    bars += `<rect x="${x + 22}" y="${padT + plotH - eh}" width="18" height="${eh}" rx="4" fill="var(--orange)"><title>${p.m} Expense: $${p.exp}k</title></rect>`;
+    bars += `<text x="${x + 20}" y="${h - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink-muted)">${p.m}</text>`;
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="210">${grid}${bars}</svg>`;
+}
+
+function renderAreaSvg(points) {
+  const w = 640, h = 195, padL = 42, padB = 26, padT = 14;
+  const plotW = w - padL - 20, plotH = h - padB - padT, maxV = 60;
+  const step = plotW / (points.length - 1);
+
+  let grid = "";
+  [0, 20, 40, 60].forEach((val) => {
+    const y = padT + plotH - (val / maxV) * plotH;
+    grid += `<line x1="${padL}" y1="${y}" x2="${w - 10}" y2="${y}" stroke="var(--border)" stroke-dasharray="4 4"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink-muted)">$${val}k</text>`;
+  });
+
+  const coords = points.map((p, i) => ({
+    x: padL + i * step,
+    y: padT + plotH - (p.fee / maxV) * plotH,
+    m: p.m,
+  }));
+
+  const line = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x} ${c.y}`).join(" ");
+  const area = `${line} L ${coords[coords.length - 1].x} ${padT + plotH} L ${coords[0].x} ${padT + plotH} Z`;
+  const dots = coords.map((c) => `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/><text x="${c.x}" y="${h - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink-muted)">${c.m}</text>`).join("");
+
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="195">
+    <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d9488" stop-opacity="0.28"/><stop offset="100%" stop-color="#0d9488" stop-opacity="0.01"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#areaGrad)"/><path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>${dots}
+  </svg>`;
+}
+
+function renderDonut(containerId, legendId, slices, totalLabel) {
+  const total = slices.reduce((s, x) => s + x.val, 0);
+  const r = 54, cx = 70, cy = 70, circ = 2 * Math.PI * r;
+  let offset = 0;
+
+  const circles = slices
+    .map((s) => {
+      const len = (s.val / total) * circ;
+      const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"><title>${s.label}: $${s.val.toLocaleString()}</title></circle>`;
+      offset += len;
+      return el;
+    })
+    .join("");
+
+  document.getElementById(containerId).innerHTML = `
+    <svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0">
+      ${circles}
+      <text x="70" y="65" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--ink-muted)">${totalLabel}</text>
+      <text x="70" y="85" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">$${(total / 1000).toFixed(1)}k</text>
+    </svg>`;
+
+  document.getElementById(legendId).innerHTML = slices
     .map(
       (s) => `
-      <div class="card stat-card">
-        <div class="stat-label">${s.label}</div>
-        <div class="stat-value">${s.value}</div>
-        <div class="stat-trend ${s.tone}">${s.trend}</div>
+      <div class="donut-item">
+        <span><span class="dot" style="background:${s.color}"></span>${s.label}</span>
+        <strong class="num">$${s.val.toLocaleString()}</strong>
       </div>`
     )
     .join("");
 }
 
-function renderTable(rows) {
-  const tbody = document.getElementById("recentTableBody");
-  if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">No matching records</td></tr>`;
-    return;
-  }
+function renderDashboard() {
+  const d = BRANCH_DATA[branch];
 
-  const badgeClass = {
-    Paid: "badge-success",
-    Pending: "badge-warn",
-    Overdue: "badge-danger",
-  };
+  document.getElementById("kpiGrid6").innerHTML = d.kpis
+    .map(
+      (k) => `
+      <div class="kpi-card ${k.tint}">
+        <div class="kpi-top">
+          <div class="kpi-icon ${k.ic}">${ICONS[k.icon]}</div>
+          <div class="kpi-title">${k.title}</div>
+        </div>
+        <div class="kpi-number num">${k.value}</div>
+        <div class="kpi-meta ${k.tone}">${k.delta}</div>
+      </div>`
+    )
+    .join("");
 
-  tbody.innerHTML = rows
+  document.getElementById("ratioStrip").innerHTML = d.ratios
     .map(
       (r) => `
-      <tr>
-        <td><strong>${r.id}</strong></td>
-        <td>${r.name}</td>
-        <td>${r.className}</td>
-        <td>${r.amount}</td>
-        <td><span class="badge ${badgeClass[r.feeStatus] || ""}">${r.feeStatus}</span></td>
-      </tr>`
+      <div class="ratio-card">
+        <div class="ratio-head"><span>${r.label}</span><span class="num">${r.val}</span></div>
+        <div class="ratio-track"><div class="ratio-fill" style="width:${r.pct}%;background:${r.color}"></div></div>
+      </div>`
     )
     .join("");
+
+  const a = d.attendance;
+  document.getElementById("segPresent").style.width = `${a.present}%`;
+  document.getElementById("segAbsent").style.width = `${a.absent}%`;
+  document.getElementById("segLate").style.width = `${a.late}%`;
+  document.getElementById("segHalf").style.width = `${a.half}%`;
+  document.getElementById("valPresent").textContent = `${a.present}%`;
+  document.getElementById("valAbsent").textContent = `${a.absent}%`;
+  document.getElementById("valLate").textContent = `${a.late}%`;
+  document.getElementById("valHalf").textContent = `${a.half}%`;
+  document.getElementById("attSubtitle").textContent = `${a.presentCount} students present today`;
+  document.getElementById("onlineTop").textContent = `${a.usersOnline} users • ${a.staffOnline.split("/")[0].trim()} staff online`;
+  document.getElementById("onlineBottom").innerHTML = `<span>Users Online: <strong>${a.usersOnline}</strong></span><span>Staff Active: <strong>${a.staffOnline}</strong></span>`;
+
+  document.getElementById("barChartBox").innerHTML = renderBarSvg(d.monthlyBars);
+  document.getElementById("areaChartBox").innerHTML = renderAreaSvg(d.monthlyBars);
+  renderDonut("incomeDonutSvg", "incomeDonutLegend", d.incomeSlices, "Income");
+  renderDonut("expenseDonutSvg", "expenseDonutLegend", d.expenseSlices, "Expense");
 }
 
-function renderNotices() {
-  const list = document.getElementById("noticesList");
-  list.innerHTML = DASHBOARD_DATA.notices
+function renderLedger() {
+  const rows = LEDGER_ROWS.filter((r) => {
+    const okTab = ledgerFilter === "All" || r.status === ledgerFilter;
+    const q = query.toLowerCase();
+    return okTab && (!q || r.id.toLowerCase().includes(q) || r.student.toLowerCase().includes(q) || r.grade.toLowerCase().includes(q));
+  });
+  const badge = { Paid: "b-paid", Pending: "b-pending", Overdue: "b-overdue" };
+  document.getElementById("ledgerBody").innerHTML = rows.length
+    ? rows
+        .map(
+          (r) => `
+      <tr>
+        <td class="num"><strong>${r.id}</strong></td>
+        <td><strong>${r.student}</strong><div class="panel-sub">${r.grade}</div></td>
+        <td>${r.type}</td>
+        <td class="num"><strong>${r.amount}</strong></td>
+        <td><span class="badge ${badge[r.status]}">${r.status}</span></td>
+        <td style="text-align:right"><button class="btn btn-sm" type="button" data-soon="${r.status === "Paid" ? "Receipt " + r.id : "Collect " + r.id}">${r.status === "Paid" ? "Receipt" : "Collect"}</button></td>
+      </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted)">No matching records</td></tr>`;
+}
+
+function renderCalendar() {
+  const days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+  let html = days.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+  html += `<div class="cal-day muted">29</div><div class="cal-day muted">30</div>`;
+  for (let i = 1; i <= 31; i++) {
+    const cls = i === 8 ? "today" : [12, 18, 24].includes(i) ? "event" : "";
+    html += `<div class="cal-day ${cls}">${i}</div>`;
+  }
+  document.getElementById("miniCal").innerHTML = html;
+}
+
+function renderQuickLinks() {
+  document.getElementById("megaGrid").innerHTML = ADMIN_MENU.filter((g) => g.title !== "Dashboard")
     .map(
-      (n) => `
-      <div class="notice-item">
-        <div class="notice-title">${n.title}</div>
-        <div class="notice-meta">${n.meta}</div>
-      </div>`
+      (g) => `
+    <div class="mega-col">
+      <h4>${g.title}</h4>
+      ${g.items.map((item) => `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`).join("")}
+    </div>`
     )
     .join("");
 }
@@ -96,39 +359,70 @@ function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
-  clearTimeout(window.__toastTimer);
-  window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
-function bindEvents() {
-  const sidebar = document.getElementById("sidebar");
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("brandName").textContent = SCHOOL_CONFIG.name;
+  document.getElementById("brandLogo").textContent = SCHOOL_CONFIG.shortCode;
+  document.getElementById("adminName").textContent = SCHOOL_CONFIG.adminName;
+  document.getElementById("adminRole").textContent = SCHOOL_CONFIG.adminRole;
+
+  renderSidebar();
+  renderDashboard();
+  renderLedger();
+  renderCalendar();
+  renderQuickLinks();
+
+  document.getElementById("sidebarNav").addEventListener("click", (e) => {
+    const toggle = e.target.closest("[data-toggle]");
+    if (toggle) toggle.closest(".nav-group").classList.toggle("open");
+  });
+
+  const mega = document.getElementById("megaModal");
+  document.getElementById("openQuickLinks").addEventListener("click", () => mega.classList.add("open"));
+  document.getElementById("closeQuickLinks").addEventListener("click", () => mega.classList.remove("open"));
+  mega.addEventListener("click", (e) => {
+    if (e.target === mega) mega.classList.remove("open");
+  });
+
+  document.getElementById("branchSelect").addEventListener("change", (e) => {
+    branch = e.target.value;
+    renderDashboard();
+    showToast(`Switched to ${BRANCH_DATA[branch].label}`);
+  });
+
   document.getElementById("menuBtn").addEventListener("click", () => {
-    sidebar.classList.toggle("open");
+    document.getElementById("sidebar").classList.toggle("open");
   });
 
   document.getElementById("themeBtn").addEventListener("click", () => {
-    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-    document.getElementById("themeBtn").textContent = isDark ? "Dark" : "Light";
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    document.getElementById("themeBtn").textContent = dark ? "Dark" : "Light";
   });
 
   document.getElementById("searchInput").addEventListener("input", (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const filtered = DASHBOARD_DATA.recentRecords.filter(
-      (r) =>
-        r.name.toLowerCase().includes(q) ||
-        r.id.toLowerCase().includes(q) ||
-        r.className.toLowerCase().includes(q)
-    );
-    renderTable(filtered);
+    query = e.target.value.trim();
+    renderLedger();
   });
 
-  document.querySelectorAll("[data-soon]").forEach((el) => {
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      showToast(`${el.dataset.soon} module will be built next.`);
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      ledgerFilter = b.dataset.filter;
+      renderLedger();
     });
   });
-}
 
-document.addEventListener("DOMContentLoaded", initDashboard);
+  document.body.addEventListener("click", (e) => {
+    const soon = e.target.closest("[data-soon]");
+    if (soon) {
+      e.preventDefault();
+      mega.classList.remove("open");
+      showToast(`${soon.dataset.soon} — next module to build`);
+    }
+  });
+});
