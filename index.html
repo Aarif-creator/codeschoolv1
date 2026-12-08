@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — CodeSchool</title>
+  <link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark">CS</div>
+        <span id="brandName">CodeSchool</span>
+      </div>
+
+      <nav class="nav-scroll">
+        <div class="nav-group-label">Overview</div>
+        <a class="nav-item active" href="index.html">
+          <span>Admin Dashboard</span>
+        </a>
+
+        <div class="nav-group-label">Admin Modules (Next)</div>
+        <a class="nav-item" href="#" data-soon="Roles & Permissions (View/Add/Edit/Delete)">
+          <span>Roles &amp; Permissions</span>
+          <span class="nav-tag">Next</span>
+        </a>
+        <a class="nav-item" href="#" data-soon="Students">
+          <span>Students</span>
+          <span class="nav-tag">Soon</span>
+        </a>
+        <a class="nav-item" href="#" data-soon="Staff & Teachers">
+          <span>Staff &amp; Teachers</span>
+          <span class="nav-tag">Soon</span>
+        </a>
+        <a class="nav-item" href="#" data-soon="Attendance">
+          <span>Attendance</span>
+          <span class="nav-tag">Soon</span>
+        </a>
+        <a class="nav-item" href="#" data-soon="Fees & Finance">
+          <span>Fees &amp; Finance</span>
+          <span class="nav-tag">Soon</span>
+        </a>
+        <a class="nav-item" href="#" data-soon="Exams & Results">
+          <span>Exams &amp; Results</span>
+          <span class="nav-tag">Soon</span>
+        </a>
+        <a class="nav-item" href="#" data-soon="White-Label Settings">
+          <span>White-Label Settings</span>
+          <span class="nav-tag">Soon</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer" id="sessionLabel">
+        Session 2026-27 • Super Admin
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" type="button">Menu</button>
+          <input class="search-box" id="searchInput" type="search" placeholder="Search student ID, name, class..." />
+        </div>
+        <div class="topbar-right">
+          <button class="btn" id="themeBtn" type="button">Dark</button>
+          <button class="btn btn-primary" type="button" data-soon="Quick Add Student">+ New Admission</button>
+          <div class="avatar" title="Super Admin">SA</div>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-sub">School overview, live attendance snapshot, and fee collection.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" type="button" data-soon="Export Summary">Export</button>
+          </div>
+        </div>
+
+        <section class="stats-grid" id="statsGrid"></section>
+
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Recent Admissions &amp; Fees</h2>
+              <span class="nav-tag">Mock Data</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Notices &amp; Activity</h2>
+            </div>
+            <div class="list-body" id="noticesList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
