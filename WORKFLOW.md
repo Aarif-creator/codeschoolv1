@@ -3,8 +3,8 @@
 - **Target Folder:** `codeschool version 1 from codemeonline` (ONLY this folder is tracked and pushed)
 - **GitHub Repo:** `https://github.com/Aarif-creator/codeschoolv1.git` (`main`)
 - **Product Goal:** White-label School Management System (CodeCanyon / Codester / client-ready), running on both **shared hosting** and **VPS** (Redis/Node optional, never required).
-- **Build Strategy:** Frontend & Dashboards first (mock/temp data), one module at a time, then User & Parent panels, then backend + DB.
-- **Local Demo Server:** `php -S 127.0.0.1:8090 -t "c:\Users\serve\OneDrive\Desktop\codeschool v1\codeschool version 1 from codemeonline"`
+- **Build Strategy:** One module at a time with **Laravel 13** backend + frontend together (wire existing frontend modules to Laravel first, then build remaining modules full-stack).
+- **Local Demo Server:** `php artisan serve --port=8090` (inside `codeschool version 1 from codemeonline`)
 
 ## Keys / Env Needed
 - None yet (Phase 1 is static frontend + mock data).
@@ -33,16 +33,23 @@
 - **Step 5:** Built **Income & Expenses** module (`assets/js/finance-views.js`) + Typography upgrade (`assets/css/app.css`):
   - **Income & Expenses (6 screens):** `Add Income`, `Search Income`, `Income Head`, `Add Expense`, `Search Expense`, `Expense Head` with CSV/Print export, `Search Type` period filters, and `Grand Total`.
   - **Typography:** Set base `font-weight: 500`, `15px` body size, and removed stroke-thinning font smoothing on Windows.
-- **Step 6 (In Progress):** **System Setting** module (`assets/js/general-settings-view.js`, `assets/js/system-settings-views.js`):
+- **Step 6 (In Progress):** **System Setting** module (`public/assets/js/general-settings-view.js`, `public/assets/js/system-settings-views.js`):
   - Expanded **System Setting** sidebar menu to all **25 items**.
-  - **General Setting (14 tabs):** `General Setting` (live school name sync), `Logo` & `Login Page Background` (live sidebar logo upload preview), `Backend Theme` (live Light/Dark, Primary Color + pencil picker, Mini/Expanded sidebar), `Mobile App` (with **Codemeonline** Android App registration modal), `Student / Guardian Panel`, `Fees`, `ID Auto Generation`, `Attendance Type`, `Google Drive Setting`, `Whatsapp Settings`, `Chat`, `Maintenance`, `Miscellaneous`.
+  - **General Setting (14 tabs):** `General Setting` (live school name sync), `Logo` & `Login Page Background` (persisted file uploads via `/api/settings/upload`), `Backend Theme`, `Mobile App`, `Student / Guardian Panel`, `Fees`, `ID Auto Generation`, `Attendance Type`, `Google Drive Setting`, `Whatsapp Settings`, `Chat`, `Maintenance`, `Miscellaneous`.
   - **Session Setting, Notification Setting (with Template modal), Whatsapp Messaging (Meta & Twilio):** Wired and interactive.
+- **Step 7 (Done):** **Laravel 13 Backend + Full-Stack Wiring (Foundation, Login, Students, Fees, Admin Profile):**
+  - Installed **PHP 8.4.28** + **Composer 2.11.3** + **Laravel 13 (`v13.45.0`)** in `codeschool version 1 from codemeonline` (SQLite active for local dev; MySQL-ready via `.env`).
+  - **Auth & Login Pages:** `/site/stafflogin` (`Admin Login`) & `/site/userlogin` (`User Login`) split-screen pages pulling `Login Page Background` & `Logo` from `settings`, with `/` protected by `auth` middleware.
+  - **Roles, Modules & General Settings:** Persisted to `roles` & `settings` tables via `/api/roles/*` and `/api/settings/*`.
+  - **Student Information (All 9 Screens + CSV Import):** Migrated & seeded `students`, `student_categories`, `student_houses`, `disable_reasons`, `online_admissions`; wired CRUD, disable/restore, timeline, multi-class, bulk delete, online admission enroll, plus **Import Student** full-page CSV bulk uploader & `/api/students/import/sample`.
+  - **Fees Collection (All 11 Screens):** Migrated & seeded `fee_groups`, `fee_types`, `fee_discounts`, `fee_masters`, `student_fees`, `offline_payments`; wired Collect Fees, Offline Payments, Catalog CRUD, Quick Fees, Carry Forward, and Reminders.
+  - **Admin Profile & Password:** Added `users.profile` JSON column, small user popover (Name/Role -> Staff Profile, Password -> Change Password, Logout), 2-column Staff Profile page with pencil edit modal & key shortcut, and Change Password page.
+  - **Tests:** All 6 PHPUnit tests (`68 assertions`) + `node --check` pass.
 
-## Doing Next (Step 6 Continued+)
-1. **Remaining System Setting Screens (One by One):** `SMS Setting`, `Email Setting`, `Payment Methods`, `Print Header Footer`, `Thermal Print`, `Front CMS Setting`, `Backup Restore`, `Languages`, `Currency`, `Addons`, `Users`, `Custom Fields`, `Captcha Setting`, `System Fields`, `Student Profile Update`, `Online Admission`, `File Types`, `Sidebar Menu`, `System Update`.
-2. **Remaining Admin Modules (One by One, Frontend Only):** Attendance, Examinations, Front Office, Human Resource, Communicate, etc.
-3. **User & Parent Panels (After Admin):** Student Panel, Teacher Panel, Parent Panel.
-4. **Backend & Database:** Clean PHP/MySQL (shared-hosting + VPS compatible).
+## Doing Next (Step 8+)
+1. **Wire Income & Expenses (`public/assets/js/finance-views.js`)** to Laravel backend + DB.
+2. **Wire remaining System Setting screens** (`Session Setting`, `Notification Setting`, `Whatsapp Messaging`, etc.) and build remaining Admin modules **full-stack (frontend + Laravel backend together)** one by one.
+3. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
 
 ## Notes to Remember in Next Chat
 - **At the start of every session, explicitly tell the user: "Using Ponytail (ultra)."**
