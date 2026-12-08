@@ -57,8 +57,24 @@ const ADMIN_MENU = [
   { title: "Multi Branch", icon: "branch", items: ["Overview", "Report", "Setting"] },
   { title: "Gmeet Live Classes", icon: "video", items: ["Live Classes", "Live Meeting", "Live Classes Report", "Setting"] },
   { title: "Zoom Live Classes", icon: "video", items: ["Live Meeting", "Live Classes", "Live Classes Report", "Setting"] },
-  { title: "Income", icon: "dollar", items: ["Add Income", "Search Income", "Income Head"] },
-  { title: "Expenses", icon: "receipt", items: ["Add Expense", "Search Expense", "Expense Head"] },
+  {
+    title: "Income",
+    icon: "dollar",
+    items: [
+      { label: "Add Income", view: "add-income" },
+      { label: "Search Income", view: "search-income" },
+      { label: "Income Head", view: "income-head" },
+    ],
+  },
+  {
+    title: "Expenses",
+    icon: "receipt",
+    items: [
+      { label: "Add Expense", view: "add-expense" },
+      { label: "Search Expense", view: "search-expense" },
+      { label: "Expense Head", view: "expense-head" },
+    ],
+  },
   { title: "QR Code Attendance", icon: "qr", items: ["Attendance", "Setting"] },
   { title: "CBSE Examination", icon: "file", items: ["Exam", "Exam Schedule", "Print Marksheet", "Assign Observation", "Template"] },
   { title: "Examinations", icon: "file", items: ["Exam Group", "Exam Schedule", "Exam Result", "Design Admit Card", "Print Admit Card", "Marks Grade"] },
@@ -80,7 +96,37 @@ const ADMIN_MENU = [
   { title: "Front CMS", icon: "globe", items: ["Event", "Gallery", "News", "Media Manager", "Pages", "Menus", "Banner Images"] },
   { title: "Alumni", icon: "users", items: ["Manage Alumni", "Events"] },
   { title: "Reports", icon: "chart", items: ["Student Information", "Finance", "Attendance", "Examinations", "Human Resource", "User Log", "Audit Trail Report"] },
-  { title: "System Setting", icon: "shield", items: [{ label: "Roles Permissions", view: "roles" }, { label: "Modules", view: "modules" }, "General Setting", "Session Setting", "Notification Setting", "Payment Methods", "Print Header Footer", "Front CMS Setting", "Backup Restore"] },
+  {
+    title: "System Setting",
+    icon: "shield",
+    items: [
+      { label: "General Setting", view: "general-setting" },
+      { label: "Session Setting", view: "session-setting" },
+      { label: "Notification Setting", view: "notification-setting" },
+      { label: "Whatsapp Messaging", view: "whatsapp-messaging" },
+      "SMS Setting",
+      "Email Setting",
+      "Payment Methods",
+      "Print Header Footer",
+      "Thermal Print",
+      "Front CMS Setting",
+      { label: "Roles Permissions", view: "roles" },
+      "Backup Restore",
+      "Languages",
+      "Currency",
+      "Addons",
+      "Users",
+      { label: "Modules", view: "modules" },
+      "Custom Fields",
+      "Captcha Setting",
+      "System Fields",
+      "Student Profile Update",
+      "Online Admission",
+      "File Types",
+      "Sidebar Menu",
+      "System Update",
+    ],
+  },
 ];
 
 const BRANCH_DATA = {
@@ -435,6 +481,16 @@ function switchView(viewName) {
     "multi-class": "Multi Class Student",
     "bulk-delete": "Bulk Delete",
     "disable-reason": "Disable Reason",
+    "add-income": "Add Income",
+    "search-income": "Search Income",
+    "income-head": "Income Head",
+    "add-expense": "Add Expense",
+    "search-expense": "Search Expense",
+    "expense-head": "Expense Head",
+    "general-setting": "General Setting",
+    "session-setting": "Session Setting",
+    "notification-setting": "Notification Setting",
+    "whatsapp-messaging": "Whatsapp Messaging",
   };
   document.title = `${titles[viewName] || "Admin Dashboard"} — ${SCHOOL_CONFIG.name}`;
   const owner = ADMIN_MENU.find((g) => g.items.some((i) => typeof i === "object" && i.view === viewName));
@@ -467,6 +523,16 @@ function switchView(viewName) {
     "fees-discount",
     "fees-carry-forward",
     "fees-reminder",
+    "add-income",
+    "search-income",
+    "income-head",
+    "add-expense",
+    "search-expense",
+    "expense-head",
+    "general-setting",
+    "session-setting",
+    "notification-setting",
+    "whatsapp-messaging",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -474,8 +540,14 @@ function switchView(viewName) {
   renderSidebar();
   if (["roles", "modules"].includes(viewName) && window.renderSettingsView) {
     window.renderSettingsView(viewName);
+  } else if (viewName === "general-setting" && window.renderGeneralSettingView) {
+    window.renderGeneralSettingView();
+  } else if (["session-setting", "notification-setting", "whatsapp-messaging"].includes(viewName) && window.renderSystemSettingsView) {
+    window.renderSystemSettingsView(viewName);
   } else if (["collect-fees", "offline-payments", "search-fees-payment", "search-due-fees", "fees-master", "quick-fees", "fees-group", "fees-type", "fees-discount", "fees-carry-forward", "fees-reminder"].includes(viewName) && window.renderFeesView) {
     window.renderFeesView(viewName);
+  } else if (["add-income", "search-income", "income-head", "add-expense", "search-expense", "expense-head"].includes(viewName) && window.renderFinanceView) {
+    window.renderFinanceView(viewName);
   } else if (viewName !== "dashboard" && window.renderStudentView) {
     window.renderStudentView(viewName);
   }

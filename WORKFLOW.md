@@ -30,14 +30,22 @@
   - **Search Fees Payment & Search Due Fees:** Payment ID lookup (with Receipt/View) and Due Fees filter jumping straight to Collect Fees.
   - **Fees Master + Assign Fees Group, Quick Fees, Fees Group, Fees Type, Fees Discount, Fees Carry Forward (with Delete Carry Forward), Fees Reminder:** All 11 Fees Collection screens wired and interactive.
   - **Role Permissions Matrix:** Upgraded to Smart School v7.3's exact **30 modules / 244 features / 528 action slots** (`View / Add / Edit / Delete` per-feature).
+- **Step 5:** Built **Income & Expenses** module (`assets/js/finance-views.js`) + Typography upgrade (`assets/css/app.css`):
+  - **Income & Expenses (6 screens):** `Add Income`, `Search Income`, `Income Head`, `Add Expense`, `Search Expense`, `Expense Head` with CSV/Print export, `Search Type` period filters, and `Grand Total`.
+  - **Typography:** Set base `font-weight: 500`, `15px` body size, and removed stroke-thinning font smoothing on Windows.
+- **Step 6 (In Progress):** **System Setting** module (`assets/js/general-settings-view.js`, `assets/js/system-settings-views.js`):
+  - Expanded **System Setting** sidebar menu to all **25 items**.
+  - **General Setting (14 tabs):** `General Setting` (live school name sync), `Logo` & `Login Page Background` (live sidebar logo upload preview), `Backend Theme` (live Light/Dark, Primary Color + pencil picker, Mini/Expanded sidebar), `Mobile App` (with **Codemeonline** Android App registration modal), `Student / Guardian Panel`, `Fees`, `ID Auto Generation`, `Attendance Type`, `Google Drive Setting`, `Whatsapp Settings`, `Chat`, `Maintenance`, `Miscellaneous`.
+  - **Session Setting, Notification Setting (with Template modal), Whatsapp Messaging (Meta & Twilio):** Wired and interactive.
 
-## Doing Next (Step 5+)
-1. **Income & Expenses (Recommended Next):** Add/Search Income, Income Head, Add/Search Expense, Expense Head (completes the finance loop right after Fees Collection).
-2. **Remaining Admin Modules (One by One, Frontend Only):** Attendance, Examinations, Front Office, Human Resource, Communicate, White-Label Settings, etc.
+## Doing Next (Step 6 Continued+)
+1. **Remaining System Setting Screens (One by One):** `SMS Setting`, `Email Setting`, `Payment Methods`, `Print Header Footer`, `Thermal Print`, `Front CMS Setting`, `Backup Restore`, `Languages`, `Currency`, `Addons`, `Users`, `Custom Fields`, `Captcha Setting`, `System Fields`, `Student Profile Update`, `Online Admission`, `File Types`, `Sidebar Menu`, `System Update`.
+2. **Remaining Admin Modules (One by One, Frontend Only):** Attendance, Examinations, Front Office, Human Resource, Communicate, etc.
 3. **User & Parent Panels (After Admin):** Student Panel, Teacher Panel, Parent Panel.
 4. **Backend & Database:** Clean PHP/MySQL (shared-hosting + VPS compatible).
 
 ## Notes to Remember in Next Chat
+- **At the start of every session, explicitly tell the user: "Using Ponytail (ultra)."**
 - Keep **Ponytail (ultra)** active: smallest complete change, ask before big decisions, explain why and what could break.
 - Never make fonts/spacing cramped; match the clean, readable EduDash + Smart School visual craft.
 - Demo every step at `http://127.0.0.1:8090` and push ONLY `codeschool version 1 from codemeonline` after user approval.
