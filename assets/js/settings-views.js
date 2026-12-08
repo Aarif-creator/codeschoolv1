@@ -243,9 +243,9 @@ function renderRolesView() {
                           r.locked
                             ? `<span class="badge b-paid">Full Access (Locked)</span>`
                             : `
-                          <button class="icon-btn primary" type="button" data-assign-role="${r.id}" title="Assign Permission" aria-label="Assign Permission">${ACTION_ICONS.perm}</button>
-                          <button class="icon-btn" type="button" data-edit-role="${r.id}" title="Edit Role" aria-label="Edit Role">${ACTION_ICONS.edit}</button>
-                          ${r.type === "Custom" ? `<button class="icon-btn danger" type="button" data-delete-role="${r.id}" title="Delete Role" aria-label="Delete Role">${ACTION_ICONS.trash}</button>` : ""}
+                          <button class="icon-btn primary" type="button" data-assign-role="${r.id}" data-tip="Assign Permission" aria-label="Assign Permission">${ACTION_ICONS.perm}</button>
+                          <button class="icon-btn" type="button" data-edit-role="${r.id}" data-tip="Edit Role" aria-label="Edit Role">${ACTION_ICONS.edit}</button>
+                          ${r.type === "Custom" ? `<button class="icon-btn danger" type="button" data-delete-role="${r.id}" data-tip="Delete Role" aria-label="Delete Role">${ACTION_ICONS.trash}</button>` : ""}
                         `
                         }
                       </div>

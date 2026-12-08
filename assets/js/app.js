@@ -20,7 +20,21 @@ const ADMIN_MENU = [
     ],
   },
   { title: "Front Office", icon: "desk", items: ["Admission Enquiry", "Visitor Book", "Phone Call Log", "Postal Dispatch", "Postal Receive", "Complain", "Setup Front Office"] },
-  { title: "Student Information", icon: "grad", items: ["Student Details", "Student Admission", "Online Admission", "Disabled Students", "Multi Class Student", "Bulk Delete", "Student Categories", "Student House"] },
+  {
+    title: "Student Information",
+    icon: "grad",
+    items: [
+      { label: "Student Details", view: "student-details" },
+      { label: "Student Admission", view: "student-admission" },
+      { label: "Online Admission", view: "online-admission" },
+      { label: "Disabled Students", view: "disabled-students" },
+      { label: "Multi Class Student", view: "multi-class" },
+      { label: "Bulk Delete", view: "bulk-delete" },
+      { label: "Student Categories", view: "student-categories" },
+      { label: "Student House", view: "student-house" },
+      { label: "Disable Reason", view: "disable-reason" },
+    ],
+  },
   { title: "Fees Collection", icon: "card", items: ["Collect Fees", "Offline Bank Payments", "Search Fees Payment", "Search Due Fees", "Fees Master", "Quick Fees", "Fees Group", "Fees Type", "Fees Discount", "Fees Reminder"] },
   { title: "Online Course", icon: "play", items: ["Online Course", "Question Bank", "Offline Payment", "Course Category", "Online Course Report", "Setting"] },
   { title: "Behaviour Records", icon: "flag", items: ["Assign Incident", "Incidents", "Reports", "Setting"] },
@@ -392,7 +406,20 @@ function renderQuickLinks() {
 
 function switchView(viewName) {
   currentView = viewName;
-  const titles = { dashboard: "Admin Dashboard", roles: "Roles & Permissions", modules: "Modules" };
+  const titles = {
+    dashboard: "Admin Dashboard",
+    roles: "Roles & Permissions",
+    modules: "Modules",
+    "student-details": "Student Details",
+    "student-admission": "Student Admission",
+    "disabled-students": "Disabled Students",
+    "student-categories": "Student Categories",
+    "student-house": "Student House",
+    "online-admission": "Online Admission",
+    "multi-class": "Multi Class Student",
+    "bulk-delete": "Bulk Delete",
+    "disable-reason": "Disable Reason",
+  };
   document.title = `${titles[viewName] || "Admin Dashboard"} — ${SCHOOL_CONFIG.name}`;
   const owner = ADMIN_MENU.find((g) => g.items.some((i) => typeof i === "object" && i.view === viewName));
   if (owner) {
@@ -400,13 +427,28 @@ function switchView(viewName) {
     const item = owner.items.find((i) => typeof i === "object" && i.view === viewName);
     activeSubLabel = item ? item.label : "";
   }
-  ["dashboard", "roles", "modules"].forEach((v) => {
+  [
+    "dashboard",
+    "roles",
+    "modules",
+    "student-details",
+    "student-admission",
+    "disabled-students",
+    "student-categories",
+    "student-house",
+    "online-admission",
+    "multi-class",
+    "bulk-delete",
+    "disable-reason",
+  ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
   });
   renderSidebar();
-  if (viewName !== "dashboard" && window.renderSettingsView) {
+  if (["roles", "modules"].includes(viewName) && window.renderSettingsView) {
     window.renderSettingsView(viewName);
+  } else if (viewName !== "dashboard" && window.renderStudentView) {
+    window.renderStudentView(viewName);
   }
   document.getElementById("sidebar").classList.remove("open");
   window.scrollTo({ top: 0, behavior: "smooth" });
