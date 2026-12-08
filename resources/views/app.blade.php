@@ -257,6 +257,34 @@
         <div id="view-whatsapp-messaging" hidden></div>
         <div id="view-admin-profile" hidden></div>
         <div id="view-change-password" hidden></div>
+        <div id="view-admission-enquiry" hidden></div>
+        <div id="view-visitor-book" hidden></div>
+        <div id="view-phone-call-log" hidden></div>
+        <div id="view-postal-dispatch" hidden></div>
+        <div id="view-postal-receive" hidden></div>
+        <div id="view-complain" hidden></div>
+        <div id="view-setup-front-office" hidden></div>
+        <div id="view-student-attendance" hidden></div>
+        <div id="view-approve-leave" hidden></div>
+        <div id="view-attendance-by-date" hidden></div>
+        <div id="view-class-timetable" hidden></div>
+        <div id="view-teachers-timetable" hidden></div>
+        <div id="view-assign-class-teacher" hidden></div>
+        <div id="view-promote-students" hidden></div>
+        <div id="view-subject-group" hidden></div>
+        <div id="view-subjects" hidden></div>
+        <div id="view-class" hidden></div>
+        <div id="view-sections" hidden></div>
+        <div id="view-staff-directory" hidden></div>
+        <div id="view-staff-attendance" hidden></div>
+        <div id="view-payroll" hidden></div>
+        <div id="view-approve-leave-request" hidden></div>
+        <div id="view-apply-leave" hidden></div>
+        <div id="view-leave-type" hidden></div>
+        <div id="view-teachers-rating" hidden></div>
+        <div id="view-department" hidden></div>
+        <div id="view-designation" hidden></div>
+        <div id="view-disabled-staff" hidden></div>
       </main>
     </div>
   </div>
@@ -284,5 +312,9 @@
   <script src="assets/js/finance-views.js?v=1"></script>
   <script src="assets/js/general-settings-view.js?v=1"></script>
   <script src="assets/js/system-settings-views.js?v=1"></script>
+  <script src="assets/js/front-office-views.js?v=1"></script>
+  <script src="assets/js/attendance-views.js?v=1"></script>
+  <script src="assets/js/academics-views.js?v=1"></script>
+  <script src="assets/js/hr-views.js?v=1"></script>
 </body>
 </html>

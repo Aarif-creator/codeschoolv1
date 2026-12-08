@@ -46,9 +46,20 @@
   - **Admin Profile & Password:** Added `users.profile` JSON column, small user popover (Name/Role -> Staff Profile, Password -> Change Password, Logout), 2-column Staff Profile page with pencil edit modal & key shortcut, and Change Password page.
   - **Tests:** All 6 PHPUnit tests (`68 assertions`) + `node --check` pass.
 
-## Doing Next (Step 8+)
-1. **Wire Income & Expenses (`public/assets/js/finance-views.js`)** to Laravel backend + DB.
-2. **Wire remaining System Setting screens** (`Session Setting`, `Notification Setting`, `Whatsapp Messaging`, etc.) and build remaining Admin modules **full-stack (frontend + Laravel backend together)** one by one.
+- **Step 8 (Done):** **Front Office (FDO) Full-Stack (All 7 Screens):**
+  - Migrated & seeded `front_office_lookups`, `admission_enquiries`, `visitors`, `phone_call_logs`, `postal_records`, `complaints`; built `FrontOfficeController` (`/api/front-office/*`, including file uploads) & `public/assets/js/front-office-views.js` (Admission Enquiry + Follow Up history, Visitor Book, Phone Call Log, Postal Dispatch/Receive, Complain, Setup Front Office).
+- **Step 9 (Done):** **Income & Expenses Full-Stack (All 6 Screens):**
+  - Migrated & seeded `finance_heads` & `finance_entries`; built `FinanceController` (`/api/finance/*`) and wired `public/assets/js/finance-views.js` to Laravel.
+- **Step 10 (Done):** **Attendance Full-Stack (All 3 Screens):**
+  - Migrated & seeded `student_attendances` & `student_leaves`; built `AttendanceController` (`/api/attendance/*`) & `public/assets/js/attendance-views.js` (Student Attendance bulk save, Approve Leave with attachment upload, Attendance By Date).
+- **Step 11 (Done):** **Academics Full-Stack (All 8 Screens):**
+  - Migrated & seeded `academic_sections`, `academic_classes`, `academic_subjects`, `academic_subject_groups`, `academic_class_teachers`, `academic_timetables`; built `AcademicsController` (`/api/academics/*`) & `public/assets/js/academics-views.js` (including Quick Timetable Generator & Promote Students, cross-wired to `hr_staff` teachers and `Attendance`).
+- **Step 12 (Done):** **Human Resource (HR) Full-Stack (All 10 Screens):**
+  - Migrated & seeded `hr_lookups`, `hr_staff`, `hr_staff_attendances`, `hr_staff_leaves`, `hr_payrolls`, `hr_teacher_ratings`; built `HrController` (`/api/hr/*`) & `public/assets/js/hr-views.js` (Staff Directory, Disabled Staff, Staff Attendance, Payroll + Payslip, Approve Leave Request, Apply Leave, Leave Type, Teachers Rating with Admin Approve/Reject/Delete, Department, Designation).
+
+## Doing Next (Step 13+)
+1. **Live Browser QA on `http://127.0.0.1:8090`** across Front Office, Income & Expenses, Attendance, Academics, and HR.
+2. **Wire remaining System Setting screens** (`Session Setting`, `Notification Setting`, `Whatsapp Messaging`) and build remaining Admin modules (**Examinations**, **Communicate**, **Homework**, **Lesson Plan**, etc.) full-stack.
 3. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
 
 ## Notes to Remember in Next Chat

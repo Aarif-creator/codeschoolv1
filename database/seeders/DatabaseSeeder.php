@@ -68,6 +68,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             StudentSeeder::class,
             FeeSeeder::class,
+            FrontOfficeSeeder::class,
+            FinanceSeeder::class,
+            AttendanceSeeder::class,
+            AcademicsSeeder::class,
+            HrSeeder::class,
         ]);
     }
 }

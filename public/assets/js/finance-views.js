@@ -1,38 +1,32 @@
 // Income & Expenses Views (Add Income, Search Income, Income Head, Add Expense, Search Expense, Expense Head)
 
 const financeState = {
-  incomeHeads: [
-    { id: 1, name: "Donation", desc: "" },
-    { id: 2, name: "Rent", desc: "" },
-    { id: 3, name: "Miscellaneous", desc: "" },
-    { id: 4, name: "Book Sale", desc: "" },
-    { id: 5, name: "Uniform Sale", desc: "" },
-    { id: 6, name: "Miscellaneous1", desc: "" },
-  ],
-  expenseHeads: [
-    { id: 1, name: "Stationery Purchase", desc: "" },
-    { id: 2, name: "Electricity Bill", desc: "" },
-    { id: 3, name: "Telephone Bill", desc: "" },
-    { id: 4, name: "Miscellaneous", desc: "" },
-    { id: 5, name: "Flower", desc: "" },
-  ],
-  incomes: [
-    { id: 1, headId: 1, name: "Fees Donation", invoice: "6756757", date: "2026-12-07", amount: 1000, doc: "", desc: "Annual school development donation" },
-    { id: 2, headId: 6, name: "Class III to V - Patriotic Song Competition", invoice: "4545", date: "2026-12-10", amount: 400, doc: "", desc: "Event sponsorship & entry collection" },
-    { id: 3, headId: 4, name: "Term 2 Textbooks Sale", invoice: "INV-2091", date: "2026-11-24", amount: 650, doc: "", desc: "Primary wing textbook distribution" },
-    { id: 4, headId: 2, name: "Auditorium Weekend Rent", invoice: "INV-2084", date: "2026-11-15", amount: 850, doc: "rent_agreement.pdf", desc: "Community science fair hall booking" },
-    { id: 5, headId: 5, name: "Winter Uniform Batch", invoice: "INV-2040", date: "2026-10-18", amount: 1240, doc: "", desc: "Blazers and sweaters sale" },
-    { id: 6, headId: 1, name: "Alumni Library Fund", invoice: "INV-1988", date: "2026-09-05", amount: 1500, doc: "", desc: "New reading room furniture" },
-  ],
-  expenses: [
-    { id: 1, headId: 1, name: "Stock Material", invoice: "34534", date: "2026-12-05", amount: 150, doc: "", desc: "Office and classroom stationery" },
-    { id: 2, headId: 1, name: "Online Course Classes", invoice: "67456", date: "2026-12-01", amount: 250, doc: "", desc: "Studio whiteboard markers & supplies" },
-    { id: 3, headId: 4, name: "Staff Event", invoice: "5645", date: "2026-11-28", amount: 120, doc: "", desc: "Annual teacher appreciation refreshments" },
-    { id: 4, headId: 2, name: "November Electricity Bill", invoice: "EB-2026-11", date: "2026-11-20", amount: 680, doc: "eb_nov.pdf", desc: "Main campus & computer lab power" },
-    { id: 5, headId: 3, name: "Campus Fiber & Telephone", invoice: "TB-8841", date: "2026-11-12", amount: 145, doc: "", desc: "Monthly broadband and landline" },
-    { id: 6, headId: 5, name: "Annual Day Decoration", invoice: "FL-902", date: "2026-10-22", amount: 210, doc: "", desc: "Stage floral arrangement" },
-  ],
+  loaded: false,
+  loading: null,
+  incomeHeads: [],
+  expenseHeads: [],
+  incomes: [],
+  expenses: [],
 };
+
+async function ensureFinanceLoaded() {
+  if (financeState.loaded) return;
+  if (!financeState.loading) {
+    financeState.loading = csApi("/api/finance/bootstrap")
+      .then((data) => {
+        financeState.incomeHeads = data.incomeHeads || [];
+        financeState.expenseHeads = data.expenseHeads || [];
+        financeState.incomes = data.incomes || [];
+        financeState.expenses = data.expenses || [];
+        financeState.loaded = true;
+      })
+      .catch((err) => {
+        financeState.loading = null;
+        showToast(err.message || "Failed to load finance data");
+      });
+  }
+  await financeState.loading;
+}
 
 const FINANCE_META = {
   income: {
@@ -235,24 +229,28 @@ function renderFinanceHeadView(kind) {
       </div>
     `;
 
-    document.getElementById("fhSave").addEventListener("click", () => {
+    document.getElementById("fhSave").addEventListener("click", async () => {
       const name = document.getElementById("fhName").value.trim();
       const desc = document.getElementById("fhDesc").value.trim();
       if (!name) {
         showToast(`${m.headLabel} is required`);
         return;
       }
-      if (editing) {
-        editing.name = name;
-        editing.desc = desc;
-        editId = null;
-        showToast(`${m.headLabel} updated`);
-      } else {
-        const nextId = Math.max(0, ...heads.map((h) => h.id)) + 1;
-        heads.push({ id: nextId, name, desc });
-        showToast(`${m.headLabel} added`);
+      try {
+        if (editing) {
+          const res = await csApi(`/api/finance/heads/${editing.id}`, { method: "PUT", body: JSON.stringify({ name, desc }) });
+          Object.assign(editing, res.head);
+          editId = null;
+          showToast(`${m.headLabel} updated`);
+        } else {
+          const res = await csApi(`/api/finance/heads/${kind}`, { method: "POST", body: JSON.stringify({ name, desc }) });
+          heads.push(res.head);
+          showToast(`${m.headLabel} added`);
+        }
+        draw();
+      } catch (err) {
+        showToast(err.message);
       }
-      draw();
     });
 
     document.getElementById("fhCancel")?.addEventListener("click", () => {
@@ -284,17 +282,22 @@ function renderFinanceHeadView(kind) {
     );
 
     root.querySelectorAll("[data-fh-del]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const id = Number(b.dataset.fhDel);
         const used = financeState[m.itemsKey].some((item) => item.headId === id);
         if (used) {
           showToast(`Cannot delete: ${m.headLabel.toLowerCase()} is in use`);
           return;
         }
-        financeState[m.headsKey] = heads.filter((h) => h.id !== id);
-        if (editId === id) editId = null;
-        showToast(`${m.headLabel} deleted`);
-        draw();
+        try {
+          await csApi(`/api/finance/heads/${id}`, { method: "DELETE" });
+          financeState[m.headsKey] = heads.filter((h) => h.id !== id);
+          if (editId === id) editId = null;
+          showToast(`${m.headLabel} deleted`);
+          draw();
+        } catch (err) {
+          showToast(err.message);
+        }
       })
     );
   };
@@ -440,7 +443,7 @@ function renderFinanceEntryView(kind) {
       }
     });
 
-    document.getElementById("feSave").addEventListener("click", () => {
+    document.getElementById("feSave").addEventListener("click", async () => {
       const headId = Number(document.getElementById("feHead").value);
       const name = document.getElementById("feName").value.trim();
       const invoice = document.getElementById("feInvoice").value.trim();
@@ -452,18 +455,24 @@ function renderFinanceEntryView(kind) {
         showToast(`Please fill ${m.headLabel}, Name, Date, and valid Amount`);
         return;
       }
-      if (editing) {
-        Object.assign(editing, { headId, name, invoice, date, amount, desc, doc: attachedName || editing.doc });
-        editId = null;
-        attachedName = "";
-        showToast(`${m.singular} updated`);
-      } else {
-        const nextId = Math.max(0, ...items.map((x) => x.id)) + 1;
-        items.unshift({ id: nextId, headId, name, invoice, date, amount, doc: attachedName, desc });
-        attachedName = "";
-        showToast(`${m.singular} added`);
+      const payload = { headId, name, invoice, date, amount, desc, doc: attachedName || (editing ? editing.doc : "") };
+      try {
+        if (editing) {
+          const res = await csApi(`/api/finance/entries/${editing.id}`, { method: "PUT", body: JSON.stringify(payload) });
+          Object.assign(editing, res.entry);
+          editId = null;
+          attachedName = "";
+          showToast(`${m.singular} updated`);
+        } else {
+          const res = await csApi(`/api/finance/entries/${kind}`, { method: "POST", body: JSON.stringify(payload) });
+          items.unshift(res.entry);
+          attachedName = "";
+          showToast(`${m.singular} added`);
+        }
+        draw();
+      } catch (err) {
+        showToast(err.message);
       }
-      draw();
     });
 
     document.getElementById("feCancel")?.addEventListener("click", () => {
@@ -507,12 +516,17 @@ function renderFinanceEntryView(kind) {
     );
 
     root.querySelectorAll("[data-fe-del]").forEach((b) =>
-      b.addEventListener("click", () => {
+      b.addEventListener("click", async () => {
         const id = Number(b.dataset.feDel);
-        financeState[m.itemsKey] = items.filter((x) => x.id !== id);
-        if (editId === id) editId = null;
-        showToast(`${m.singular} deleted`);
-        draw();
+        try {
+          await csApi(`/api/finance/entries/${id}`, { method: "DELETE" });
+          financeState[m.itemsKey] = items.filter((x) => x.id !== id);
+          if (editId === id) editId = null;
+          showToast(`${m.singular} deleted`);
+          draw();
+        } catch (err) {
+          showToast(err.message);
+        }
       })
     );
   };
@@ -713,7 +727,8 @@ function renderFinanceSearchView(kind) {
   draw();
 }
 
-window.renderFinanceView = function (viewName) {
+window.renderFinanceView = async function (viewName) {
+  await ensureFinanceLoaded();
   if (viewName === "income-head") return renderFinanceHeadView("income");
   if (viewName === "expense-head") return renderFinanceHeadView("expense");
   if (viewName === "add-income") return renderFinanceEntryView("income");

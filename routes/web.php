@@ -1,7 +1,12 @@
 <?php
 
+use App\Http\Controllers\Api\AcademicsController;
+use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FeeController;
+use App\Http\Controllers\Api\FinanceController;
+use App\Http\Controllers\Api\FrontOfficeController;
+use App\Http\Controllers\Api\HrController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\StudentController;
@@ -58,5 +63,82 @@ Route::prefix('api')->group(function () {
         Route::put('/fees/catalog/{type}/{id}', [FeeController::class, 'updateCatalog']);
         Route::delete('/fees/catalog/{type}/{id}', [FeeController::class, 'destroyCatalog']);
         Route::put('/fees/state/{key}', [FeeController::class, 'saveState']);
+
+        Route::get('/front-office/bootstrap', [FrontOfficeController::class, 'bootstrap']);
+        Route::post('/front-office/upload', [FrontOfficeController::class, 'upload']);
+        Route::post('/front-office/lookups/{type}', [FrontOfficeController::class, 'storeLookup']);
+        Route::put('/front-office/lookups/{lookup}', [FrontOfficeController::class, 'updateLookup']);
+        Route::delete('/front-office/lookups/{lookup}', [FrontOfficeController::class, 'destroyLookup']);
+        Route::post('/front-office/enquiries', [FrontOfficeController::class, 'storeEnquiry']);
+        Route::put('/front-office/enquiries/{enquiry}', [FrontOfficeController::class, 'updateEnquiry']);
+        Route::post('/front-office/enquiries/{enquiry}/follow-up', [FrontOfficeController::class, 'addFollowUp']);
+        Route::delete('/front-office/enquiries/{enquiry}', [FrontOfficeController::class, 'destroyEnquiry']);
+        Route::post('/front-office/visitors', [FrontOfficeController::class, 'storeVisitor']);
+        Route::put('/front-office/visitors/{visitor}', [FrontOfficeController::class, 'updateVisitor']);
+        Route::delete('/front-office/visitors/{visitor}', [FrontOfficeController::class, 'destroyVisitor']);
+        Route::post('/front-office/calls', [FrontOfficeController::class, 'storeCall']);
+        Route::put('/front-office/calls/{call}', [FrontOfficeController::class, 'updateCall']);
+        Route::delete('/front-office/calls/{call}', [FrontOfficeController::class, 'destroyCall']);
+        Route::post('/front-office/postal/{direction}', [FrontOfficeController::class, 'storePostal']);
+        Route::put('/front-office/postal/{postal}', [FrontOfficeController::class, 'updatePostal']);
+        Route::delete('/front-office/postal/{postal}', [FrontOfficeController::class, 'destroyPostal']);
+        Route::post('/front-office/complaints', [FrontOfficeController::class, 'storeComplaint']);
+        Route::put('/front-office/complaints/{complaint}', [FrontOfficeController::class, 'updateComplaint']);
+        Route::delete('/front-office/complaints/{complaint}', [FrontOfficeController::class, 'destroyComplaint']);
+
+        Route::get('/finance/bootstrap', [FinanceController::class, 'bootstrap']);
+        Route::post('/finance/heads/{kind}', [FinanceController::class, 'storeHead']);
+        Route::put('/finance/heads/{head}', [FinanceController::class, 'updateHead']);
+        Route::delete('/finance/heads/{head}', [FinanceController::class, 'destroyHead']);
+        Route::post('/finance/entries/{kind}', [FinanceController::class, 'storeEntry']);
+        Route::put('/finance/entries/{entry}', [FinanceController::class, 'updateEntry']);
+        Route::delete('/finance/entries/{entry}', [FinanceController::class, 'destroyEntry']);
+
+        Route::get('/attendance/bootstrap', [AttendanceController::class, 'bootstrap']);
+        Route::get('/attendance/records', [AttendanceController::class, 'index']);
+        Route::post('/attendance/records', [AttendanceController::class, 'saveBulk']);
+        Route::post('/attendance/upload', [AttendanceController::class, 'upload']);
+        Route::post('/attendance/leaves', [AttendanceController::class, 'storeLeave']);
+        Route::put('/attendance/leaves/{leave}', [AttendanceController::class, 'updateLeave']);
+        Route::delete('/attendance/leaves/{leave}', [AttendanceController::class, 'destroyLeave']);
+
+        Route::get('/academics/bootstrap', [AcademicsController::class, 'bootstrap']);
+        Route::post('/academics/sections', [AcademicsController::class, 'storeSection']);
+        Route::put('/academics/sections/{section}', [AcademicsController::class, 'updateSection']);
+        Route::delete('/academics/sections/{section}', [AcademicsController::class, 'destroySection']);
+        Route::post('/academics/classes', [AcademicsController::class, 'storeClass']);
+        Route::put('/academics/classes/{academicClass}', [AcademicsController::class, 'updateClass']);
+        Route::delete('/academics/classes/{academicClass}', [AcademicsController::class, 'destroyClass']);
+        Route::post('/academics/subjects', [AcademicsController::class, 'storeSubject']);
+        Route::put('/academics/subjects/{subject}', [AcademicsController::class, 'updateSubject']);
+        Route::delete('/academics/subjects/{subject}', [AcademicsController::class, 'destroySubject']);
+        Route::post('/academics/subject-groups', [AcademicsController::class, 'storeSubjectGroup']);
+        Route::put('/academics/subject-groups/{subjectGroup}', [AcademicsController::class, 'updateSubjectGroup']);
+        Route::delete('/academics/subject-groups/{subjectGroup}', [AcademicsController::class, 'destroySubjectGroup']);
+        Route::post('/academics/class-teachers', [AcademicsController::class, 'storeClassTeacher']);
+        Route::delete('/academics/class-teachers/{classTeacher}', [AcademicsController::class, 'destroyClassTeacher']);
+        Route::post('/academics/timetables', [AcademicsController::class, 'saveTimetable']);
+        Route::post('/academics/promote', [AcademicsController::class, 'promoteStudents']);
+
+        Route::get('/hr/bootstrap', [HrController::class, 'bootstrap']);
+        Route::post('/hr/upload', [HrController::class, 'upload']);
+        Route::post('/hr/lookups/{type}', [HrController::class, 'storeLookup']);
+        Route::put('/hr/lookups/{lookup}', [HrController::class, 'updateLookup']);
+        Route::delete('/hr/lookups/{lookup}', [HrController::class, 'destroyLookup']);
+        Route::post('/hr/staff', [HrController::class, 'storeStaff']);
+        Route::put('/hr/staff/{staff}', [HrController::class, 'updateStaff']);
+        Route::put('/hr/staff/{staff}/status', [HrController::class, 'toggleStaffStatus']);
+        Route::delete('/hr/staff/{staff}', [HrController::class, 'destroyStaff']);
+        Route::get('/hr/attendance', [HrController::class, 'attendanceIndex']);
+        Route::post('/hr/attendance', [HrController::class, 'saveAttendance']);
+        Route::get('/hr/payroll', [HrController::class, 'payrollIndex']);
+        Route::post('/hr/payroll/generate', [HrController::class, 'generatePayroll']);
+        Route::post('/hr/payroll/{payroll}/pay', [HrController::class, 'payPayroll']);
+        Route::delete('/hr/payroll/{payroll}', [HrController::class, 'revertPayroll']);
+        Route::post('/hr/leaves', [HrController::class, 'storeLeave']);
+        Route::put('/hr/leaves/{leave}', [HrController::class, 'updateLeave']);
+        Route::delete('/hr/leaves/{leave}', [HrController::class, 'destroyLeave']);
+        Route::put('/hr/ratings/{rating}', [HrController::class, 'updateRatingStatus']);
+        Route::delete('/hr/ratings/{rating}', [HrController::class, 'destroyRating']);
     });
 });

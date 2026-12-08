@@ -83,7 +83,7 @@ const ADMIN_MENU = [
   { title: "Academics", icon: "book", items: ["Class Timetable", "Teachers Timetable", "Assign Class Teacher", "Promote Students", "Subject Group", "Subjects", "Class", "Sections"] },
   { title: "Annual Calendar", icon: "cal", items: ["Annual Calendar", "Holiday Type"] },
   { title: "Lesson Plan", icon: "list", items: ["Copy Old Lessons", "Manage Lesson Plan", "Manage Syllabus Status", "Lesson", "Topic"] },
-  { title: "Human Resource", icon: "users", items: ["Staff Directory", "Staff Attendance", "Payroll", "Approve Leave Request", "Department", "Designation", "Disabled Staff"] },
+  { title: "Human Resource", icon: "users", items: ["Staff Directory", "Staff Attendance", "Payroll", "Approve Leave Request", "Apply Leave", "Leave Type", "Teachers Rating", "Department", "Designation", "Disabled Staff"] },
   { title: "Communicate", icon: "msg", items: ["Notice Board", "Send Email", "Send SMS", "Email / SMS Log", "Whatsapp Messaging", "Email Template", "SMS Template"] },
   { title: "Download Center", icon: "dl", items: ["Upload/Share Content", "Content Share List", "Video Tutorial", "Content Type"] },
   { title: "Homework", icon: "edit", items: ["Add Homework", "Daily Assignment"] },
@@ -537,6 +537,34 @@ function switchView(viewName) {
     "whatsapp-messaging",
     "admin-profile",
     "change-password",
+    "admission-enquiry",
+    "visitor-book",
+    "phone-call-log",
+    "postal-dispatch",
+    "postal-receive",
+    "complain",
+    "setup-front-office",
+    "student-attendance",
+    "approve-leave",
+    "attendance-by-date",
+    "class-timetable",
+    "teachers-timetable",
+    "assign-class-teacher",
+    "promote-students",
+    "subject-group",
+    "subjects",
+    "class",
+    "sections",
+    "staff-directory",
+    "staff-attendance",
+    "payroll",
+    "approve-leave-request",
+    "apply-leave",
+    "leave-type",
+    "teachers-rating",
+    "department",
+    "designation",
+    "disabled-staff",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -556,6 +584,14 @@ function switchView(viewName) {
     window.renderAdminProfileView();
   } else if (viewName === "change-password" && window.renderChangePasswordView) {
     window.renderChangePasswordView();
+  } else if (["admission-enquiry", "visitor-book", "phone-call-log", "postal-dispatch", "postal-receive", "complain", "setup-front-office"].includes(viewName) && window.renderFrontOfficeView) {
+    window.renderFrontOfficeView(viewName);
+  } else if (["student-attendance", "approve-leave", "attendance-by-date"].includes(viewName) && window.renderAttendanceView) {
+    window.renderAttendanceView(viewName);
+  } else if (["class-timetable", "teachers-timetable", "assign-class-teacher", "promote-students", "subject-group", "subjects", "class", "sections"].includes(viewName) && window.renderAcademicsView) {
+    window.renderAcademicsView(viewName);
+  } else if (["staff-directory", "staff-attendance", "payroll", "approve-leave-request", "apply-leave", "leave-type", "teachers-rating", "department", "designation", "disabled-staff"].includes(viewName) && window.renderHrView) {
+    window.renderHrView(viewName);
   } else if (viewName !== "dashboard" && window.renderStudentView) {
     window.renderStudentView(viewName);
   }
