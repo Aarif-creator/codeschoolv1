@@ -1,58 +1,140 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎓 CodeSchool v1
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A modern, full-featured school management system built with **Laravel** and a lightweight JavaScript frontend.
 
-## About Laravel
+CodeSchool brings everyday school operations into one clean admin workspace — from admissions and attendance to fees, payroll, academics, examinations, and more.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> ✨ Built for students, teachers, administrators, and everyone who keeps a school running.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🌟 What It Can Do
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Student Management** — admissions, profiles, categories, houses, online admissions, imports, and bulk actions
+- **Fee Management** — fee collection, ledgers, discounts, reminders, due searches, and offline payments
+- **Finance** — income, expenses, finance heads, and reporting
+- **Front Office** — enquiries, visitors, phone calls, postal records, and complaints
+- **Attendance** — student and staff attendance, leave approval, and date-based records
+- **Academics** — classes, sections, subjects, subject groups, timetables, class teachers, and promotion
+- **Human Resources** — staff directory, departments, designations, payroll, leave management, and ratings
+- **Examinations** — exam groups, schedules, grades, divisions, marks, rankings, admit cards, and marksheets
+- **Roles & Permissions** — configurable role-based access for the admin panel
+- **Settings** — profile, password, school, session, notification, and general configuration
 
-## Learning Laravel
+## 🧰 Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Backend:** PHP 8.3, Laravel 13
+- **Frontend:** JavaScript, Blade, Tailwind CSS 4
+- **Asset Bundling:** Vite 8
+- **Database:** SQLite by default, with support for other Laravel-compatible databases
+- **Testing:** PHPUnit 12
+- **Code Quality:** Laravel Pint
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🗂️ Project Structure
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+```text
+app/
+├── Http/Controllers/     # Web and API controllers
+├── Models/               # Eloquent models
+└── Providers/            # Laravel application providers
 
-## Agentic Development
+resources/
+├── js/                   # Frontend entry point
+├── css/                  # Stylesheets
+└── views/                # Blade templates
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+routes/
+└── web.php               # Page routes and authenticated API routes
 
-```bash
-composer require laravel/boost --dev
+database/
+├── migrations/           # Database schemas
+├── factories/            # Model factories
+└── seeders/              # Initial and demo data
 
-php artisan boost:install
+public/assets/            # Frontend assets
+ tests/                    # Feature and unit tests
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 🚀 Getting Started
 
-## Contributing
+### Requirements
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- PHP 8.3+
+- Composer
+- Node.js and npm
+- A database supported by Laravel
 
-## Code of Conduct
+### Installation
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. Clone the repository:
 
-## Security Vulnerabilities
+```bash
+git clone https://github.com/Aarif-creator/codeschoolv1.git
+cd codeschoolv1
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+2. Install dependencies and prepare the application:
 
-## License
+```bash
+composer run setup
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The setup script installs Composer packages, creates `.env`, generates an application key, runs migrations, installs npm packages, and builds frontend assets.
+
+### Run Development Servers
+
+```bash
+composer run dev
+```
+
+This starts Laravel and the Vite development server together.
+
+You can also run them separately:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+## 🧪 Testing
+
+Run the Laravel test suite:
+
+```bash
+composer test
+```
+
+To run a specific test file:
+
+```bash
+php artisan test tests/Feature/StudentApiTest.php
+```
+
+## 🎨 Building for Production
+
+Create optimized frontend assets:
+
+```bash
+npm run build
+```
+
+Then configure and serve the Laravel application using your preferred web server.
+
+## 🔐 Authentication
+
+CodeSchool includes staff and user login flows, profile management, password updates, logout handling, and role-based access control.
+
+Authenticated API endpoints are registered under `/api`, while the main admin interface is available at `/` after login.
+
+## 🤝 Contributing
+
+Contributions are welcome.
+
+1. Create a feature branch
+2. Make focused changes
+3. Run the test suite
+4. Submit a clear pull request
+
+Please keep code readable, consistent, and documented.
+
+## 📄 License
+
+This project is based on the Laravel framework, which is licensed under the [MIT License](https://opensource.org/licenses/MIT).
