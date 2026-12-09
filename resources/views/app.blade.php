@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/app.css?v=4" />
+  <link rel="stylesheet" href="assets/css/app.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -312,9 +312,9 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="assets/js/app.js?v=3"></script>
+  <script src="assets/js/app.js?v=4"></script>
   <script src="assets/js/permissions-data.js?v=3"></script>
-  <script src="assets/js/api.js?v=1"></script>
+  <script src="assets/js/api.js?v=2"></script>
   <script src="assets/js/settings-views.js?v=3"></script>
   <script src="assets/js/student-views.js?v=3"></script>
   <script src="assets/js/fees-views.js?v=3"></script>
@@ -322,9 +322,9 @@
   <script src="assets/js/general-settings-view.js?v=1"></script>
   <script src="assets/js/system-settings-views.js?v=1"></script>
   <script src="assets/js/front-office-views.js?v=1"></script>
-  <script src="assets/js/attendance-views.js?v=1"></script>
+  <script src="assets/js/attendance-views.js?v=2"></script>
   <script src="assets/js/academics-views.js?v=1"></script>
   <script src="assets/js/hr-views.js?v=1"></script>
-  <script src="assets/js/examinations-views.js?v=1"></script>
+  <script src="assets/js/examinations-views.js?v=4"></script>
 </body>
 </html>

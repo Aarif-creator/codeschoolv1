@@ -293,8 +293,14 @@
                           <td><span class="badge ${badgeCls}">${esc(statusLabel)}</span></td>
                           <td>${esc(l.approved_by || "—")}</td>
                           <td style="text-align:right;white-space:nowrap;">
-                            <button class="btn btn-sm" data-act="edit" data-id="${l.id}" title="Edit">&#9998;</button>
-                            <button class="btn btn-sm" data-act="del" data-id="${l.id}" title="Delete" style="color:#ef4444;">&times;</button>
+                            <div class="icon-actions">
+                              <button class="icon-btn" type="button" data-act="edit" data-id="${l.id}" data-tip="Edit" aria-label="Edit">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                              </button>
+                              <button class="icon-btn danger" type="button" data-act="del" data-id="${l.id}" data-tip="Delete" aria-label="Delete">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                              </button>
+                            </div>
                           </td>
                         </tr>`;
                       })

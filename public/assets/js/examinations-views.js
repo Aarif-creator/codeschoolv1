@@ -23,9 +23,9 @@
     admitFormFiles: {},
     marksheetFormFiles: {},
     scheduleFilter: { groupId: "", examId: "", rows: [] },
-    resultFilter: { groupId: "", examId: "", session: "2026-27", className: "", section: "", subjects: [], rows: [] },
-    printAdmit: { groupId: "", examId: "", session: "2026-27", className: "", section: "", templateId: "", students: [], selectedIds: [] },
-    printMarksheet: { groupId: "", examId: "", session: "2026-27", className: "", section: "", templateId: "", rows: [], subjects: [], selectedIds: [] },
+    resultFilter: { groupId: "", examId: "", session: "", className: "", section: "", subjects: [], rows: [] },
+    printAdmit: { groupId: "", examId: "", session: "", className: "", section: "", templateId: "", students: [], selectedIds: [] },
+    printMarksheet: { groupId: "", examId: "", session: "", className: "", section: "", templateId: "", rows: [], subjects: [], selectedIds: [] },
     search: {},
   };
 
@@ -44,6 +44,12 @@
   ];
 
   const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const SVG = {
+    plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+    edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+    del: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+    view: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  };
   const opts = (list, selected, placeholder = "Select") =>
     `<option value="">${esc(placeholder)}</option>` +
     list.map((v) => `<option value="${esc(v)}" ${String(v) === String(selected) ? "selected" : ""}>${esc(v)}</option>`).join("");
@@ -151,13 +157,13 @@
           <p class="page-sub">Examinations &rarr; Create exam groups and click + to manage exams inside each group.</p>
         </div>
       </div>
-      <div class="split-2" style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start;">
+      <div class="split-grid">
         <div class="panel">
           <div class="panel-head"><div class="panel-title">${ed ? "Edit Exam Group" : "Add Exam Group"}</div></div>
           <form id="examGroupForm" class="panel-body" style="display:grid;gap:14px;">
             <div>
               <label class="field-label">Name <span style="color:var(--danger)">*</span></label>
-              <input class="input" name="name" required value="${esc(ed?.name || "")}" placeholder="e.g. General Exam (Pass / Fail)" />
+              <input class="field-input" name="name" required value="${esc(ed?.name || "")}" placeholder="e.g. Term 1 Examination" />
             </div>
             <div>
               <label class="field-label">Exam Type <span style="color:var(--danger)">*</span></label>
@@ -165,7 +171,7 @@
             </div>
             <div>
               <label class="field-label">Description</label>
-              <textarea class="input" name="description" rows="3">${esc(ed?.description || "")}</textarea>
+              <textarea class="field-input" name="description" rows="3">${esc(ed?.description || "")}</textarea>
             </div>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               ${ed ? `<button class="btn" type="button" id="cancelEditGroup">Cancel</button>` : ""}
@@ -176,7 +182,7 @@
         <div class="panel">
           <div class="panel-head">
             <div class="panel-title">Exam Group List</div>
-            <input class="input" id="searchExamGroups" style="max-width:220px;" placeholder="Search..." value="${esc(ex.search.groups || "")}" />
+            <input class="field-input" id="searchExamGroups" style="max-width:240px;" placeholder="Search exam groups..." value="${esc(ex.search.groups || "")}" />
           </div>
           <div class="panel-body" style="padding:0;">
             <table class="table">
@@ -188,9 +194,11 @@
                     <td class="num">${ex.exams.filter((e) => e.exam_group_id === g.id).length}</td>
                     <td>${esc(g.exam_type)}</td>
                     <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm btn-primary" data-add-exams="${g.id}" title="Manage Exams">+</button>
-                      <button class="btn btn-sm" data-edit-group="${g.id}" title="Edit">Edit</button>
-                      <button class="btn btn-sm" data-del-group="${g.id}" title="Delete">Delete</button>
+                      <div class="icon-actions">
+                        <button class="icon-btn primary" type="button" data-add-exams="${g.id}" data-tip="Manage Exams">${SVG.plus}</button>
+                        <button class="icon-btn" type="button" data-edit-group="${g.id}" data-tip="Edit">${SVG.edit}</button>
+                        <button class="icon-btn danger" type="button" data-del-group="${g.id}" data-tip="Delete">${SVG.del}</button>
+                      </div>
                     </td>
                   </tr>`).join("") : `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);">No exam groups found.</td></tr>`}
               </tbody>
@@ -264,7 +272,7 @@
           <div><div class="panel-sub">Exam Type</div><strong>${esc(group.exam_type)}</strong></div>
           <div><div class="panel-sub">Description</div><span>${esc(group.description || "—")}</span></div>
         </div>
-        <div class="panel-body" style="padding:0;">
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
           <table class="table">
             <thead>
               <tr>
@@ -286,8 +294,8 @@
                     <button class="btn btn-sm" data-ex-marks="${m.id}" title="Enter Marks">Marks</button>
                     <button class="btn btn-sm" data-ex-remark="${m.id}" title="Teacher Remark">Remark</button>
                     <button class="btn btn-sm" data-ex-rank="${m.id}" title="Generate Rank">Rank</button>
-                    <button class="btn btn-sm" data-ex-edit="${m.id}" title="Edit Exam">Edit</button>
-                    <button class="btn btn-sm" data-ex-del="${m.id}" title="Delete Exam">Del</button>
+                    <button class="icon-btn" type="button" data-ex-edit="${m.id}" data-tip="Edit Exam">${SVG.edit}</button>
+                    <button class="icon-btn danger" type="button" data-ex-del="${m.id}" data-tip="Delete Exam">${SVG.del}</button>
                   </td>
                 </tr>`).join("") : `<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted);">No exams yet. Click "+ New Exam" to add one.</td></tr>`}
             </tbody>
@@ -340,7 +348,7 @@
         <div style="display:grid;grid-template-columns:1fr 180px;gap:12px;">
           <div>
             <label class="field-label">Exam <span style="color:var(--danger)">*</span></label>
-            <input class="input" name="name" required value="${esc(exam?.name || "")}" />
+            <input class="field-input" name="name" required value="${esc(exam?.name || "")}" />
           </div>
           <div>
             <label class="field-label">Session <span style="color:var(--danger)">*</span></label>
@@ -353,14 +361,14 @@
           <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="roll_mode" value="exam" ${exam?.use_exam_roll_no ?? true ? "checked" : ""} /> Admit Card Roll No.</label>
           <label style="display:flex;align-items:center;gap:6px;"><input type="radio" name="roll_mode" value="profile" ${exam && !exam.use_exam_roll_no ? "checked" : ""} /> Profile Roll No</label>
         </div>
-        ${isAvg ? `<div><label class="field-label">Passing Percentage (%)</label><input class="input" type="number" step="0.01" name="passing_percentage" value="${esc(exam?.passing_percentage ?? 33)}" /></div>` : ""}
+        ${isAvg ? `<div><label class="field-label">Passing Percentage (%)</label><input class="field-input" type="number" step="0.01" name="passing_percentage" value="${esc(exam?.passing_percentage ?? 33)}" /></div>` : ""}
         <div>
           <label class="field-label">Marksheet Template</label>
           <select class="select-clean" name="marksheet_template_id" style="width:100%;">${objOpts(ex.marksheets, exam?.marksheet_template_id || "", "id", "template", "Select")}</select>
         </div>
         <div>
           <label class="field-label">Description</label>
-          <textarea class="input" name="description" rows="2">${esc(exam?.description || "")}</textarea>
+          <textarea class="field-input" name="description" rows="2">${esc(exam?.description || "")}</textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button class="btn btn-primary" type="submit">Save</button>
@@ -460,14 +468,14 @@
             <tbody>
               ${rows.map((r, i) => `
                 <tr data-idx="${i}">
-                  <td><input class="input" list="acSubjectList" data-f="subject_name" value="${esc(r.subject_name || "")}" style="min-width:130px;" /></td>
-                  <td><input class="input" data-f="subject_code" value="${esc(r.subject_code || "")}" style="width:72px;" /></td>
-                  <td><input class="input" type="date" data-f="date_from" value="${esc(r.date_from || "")}" /></td>
-                  <td><input class="input" data-f="time_from" value="${esc(r.time_from || "08:00:00")}" style="width:90px;" /></td>
-                  <td><input class="input" type="number" data-f="duration" value="${esc(r.duration ?? 120)}" style="width:72px;" /></td>
-                  <td><input class="input" data-f="room_no" value="${esc(r.room_no || "")}" style="width:72px;" /></td>
-                  <td><input class="input" type="number" step="0.01" data-f="max_marks" value="${esc(r.max_marks ?? 100)}" style="width:78px;" /></td>
-                  <td><input class="input" type="number" step="0.01" data-f="min_marks" value="${esc(r.min_marks ?? 33)}" style="width:78px;" /></td>
+                  <td><input class="field-input" list="acSubjectList" data-f="subject_name" value="${esc(r.subject_name || "")}" style="min-width:130px;" /></td>
+                  <td><input class="field-input" data-f="subject_code" value="${esc(r.subject_code || "")}" style="width:72px;" /></td>
+                  <td><input class="field-input" type="date" data-f="date_from" value="${esc(r.date_from || "")}" /></td>
+                  <td><input class="field-input" data-f="time_from" value="${esc(r.time_from || "08:00:00")}" style="width:90px;" /></td>
+                  <td><input class="field-input" type="number" data-f="duration" value="${esc(r.duration ?? 120)}" style="width:72px;" /></td>
+                  <td><input class="field-input" data-f="room_no" value="${esc(r.room_no || "")}" style="width:72px;" /></td>
+                  <td><input class="field-input" type="number" step="0.01" data-f="max_marks" value="${esc(r.max_marks ?? 100)}" style="width:78px;" /></td>
+                  <td><input class="field-input" type="number" step="0.01" data-f="min_marks" value="${esc(r.min_marks ?? 33)}" style="width:78px;" /></td>
                   <td><button class="btn btn-sm" type="button" data-del-sub="${i}">&times;</button></td>
                 </tr>`).join("")}
             </tbody>
@@ -653,9 +661,7 @@
   // ==================== 2. EXAM SCHEDULE ====================
   function renderExamSchedule(container) {
     const f = ex.scheduleFilter;
-    if (!f.groupId && ex.examGroups.length) f.groupId = String(ex.examGroups[0].id);
-    const groupExams = examsForGroup(f.groupId);
-    if (!f.examId && groupExams.length) f.examId = String(groupExams[0].id);
+    const groupExams = f.groupId ? examsForGroup(f.groupId) : [];
 
     container.innerHTML = `
       <div class="page-head">
@@ -669,11 +675,11 @@
         <div class="panel-body" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;">
           <div style="flex:1;min-width:220px;">
             <label class="field-label">Exam Group <span style="color:var(--danger)">*</span></label>
-            <select class="select-clean" id="schGroup" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name")}</select>
+            <select class="select-clean" id="schGroup" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name", "Select")}</select>
           </div>
           <div style="flex:1;min-width:220px;">
             <label class="field-label">Exam <span style="color:var(--danger)">*</span></label>
-            <select class="select-clean" id="schExam" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name")}</select>
+            <select class="select-clean" id="schExam" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name", "Select")}</select>
           </div>
           <button class="btn btn-primary" type="button" id="schSearchBtn">Search</button>
         </div>
@@ -683,7 +689,7 @@
           <div class="panel-title">Exam Schedule</div>
           <button class="btn btn-sm" type="button" id="schCsvBtn">Export CSV</button>
         </div>
-        <div class="panel-body" style="padding:0;">
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
           <table class="table">
             <thead><tr><th>Subject</th><th>Date From</th><th>Start Time</th><th>Duration</th><th>Room No.</th><th>Marks (Max..)</th><th>Marks (Min..)</th></tr></thead>
             <tbody>
@@ -703,7 +709,7 @@
       </div>`;
 
     const loadSchedule = async () => {
-      if (!f.examId) return;
+      if (!f.groupId || !f.examId) return showToast("Please select Exam Group and Exam");
       const res = await csApi(`/api/examinations/exams/${f.examId}/subjects`);
       f.rows = res.items || [];
       renderExamSchedule(container);
@@ -711,8 +717,7 @@
 
     container.querySelector("#schGroup").onchange = (e) => {
       f.groupId = e.target.value;
-      const list = examsForGroup(f.groupId);
-      f.examId = list[0] ? String(list[0].id) : "";
+      f.examId = "";
       f.rows = [];
       renderExamSchedule(container);
     };
@@ -727,12 +732,8 @@
   // ==================== 3. EXAM RESULT ====================
   function renderExamResult(container) {
     const f = ex.resultFilter;
-    if (!f.groupId && ex.examGroups.length) f.groupId = String(ex.examGroups[0].id);
-    const groupExams = examsForGroup(f.groupId);
-    if (!f.examId && groupExams.length) f.examId = String(groupExams[0].id);
-    if (!f.className && ex.classes.length) f.className = ex.classes[0].name;
-    const secs = sectionsForClass(f.className);
-    if (!f.section && secs.length) f.section = secs[0];
+    const groupExams = f.groupId ? examsForGroup(f.groupId) : [];
+    const secs = f.className ? sectionsForClass(f.className) : [];
 
     container.innerHTML = `
       <div class="page-head">
@@ -744,11 +745,11 @@
       <div class="panel" style="margin-bottom:20px;">
         <div class="panel-head"><div class="panel-title">Select Criteria</div></div>
         <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;">
-          <div><label class="field-label">Exam Group *</label><select class="select-clean" id="resGrp" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name")}</select></div>
-          <div><label class="field-label">Exam *</label><select class="select-clean" id="resEx" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name")}</select></div>
-          <div><label class="field-label">Session *</label><select class="select-clean" id="resSes" style="width:100%;">${opts(SESSIONS, f.session)}</select></div>
-          <div><label class="field-label">Class *</label><select class="select-clean" id="resCls" style="width:100%;">${objOpts(ex.classes, f.className, "name", "name")}</select></div>
-          <div><label class="field-label">Section *</label><select class="select-clean" id="resSec" style="width:100%;">${opts(secs, f.section)}</select></div>
+          <div><label class="field-label">Exam Group *</label><select class="select-clean" id="resGrp" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name", "Select")}</select></div>
+          <div><label class="field-label">Exam *</label><select class="select-clean" id="resEx" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name", "Select")}</select></div>
+          <div><label class="field-label">Session *</label><select class="select-clean" id="resSes" style="width:100%;">${opts(SESSIONS, f.session, "Select")}</select></div>
+          <div><label class="field-label">Class *</label><select class="select-clean" id="resCls" style="width:100%;">${objOpts(ex.classes, f.className, "name", "name", "Select")}</select></div>
+          <div><label class="field-label">Section</label><select class="select-clean" id="resSec" style="width:100%;">${opts(secs, f.section, "All Sections")}</select></div>
           <div><button class="btn btn-primary" type="button" id="resSearchBtn" style="width:100%;">Search</button></div>
         </div>
       </div>
@@ -761,7 +762,7 @@
           <table class="table">
             <thead>
               <tr>
-                <th>Admission No</th><th>Roll Number</th><th>Student Name</th>
+                <th>Admission No</th><th>Roll Number</th><th>Student Name</th><th>Class</th>
                 ${f.subjects.map((s) => `<th>${esc(s.subject_name)} (${Number(s.min_marks)}/${Number(s.max_marks)})</th>`).join("")}
                 <th>Grand Total</th><th>Percent (%)</th><th>Rank</th><th>Result</th>
               </tr>
@@ -772,6 +773,7 @@
                   <td>${esc(r.admission_no)}</td>
                   <td>${esc(r.roll_no || "—")}</td>
                   <td><strong>${esc(r.student_name)}</strong></td>
+                  <td>${esc(r.class_name || "")} (${esc(r.section || "")})</td>
                   ${f.subjects.map((s) => {
                     const sm = r.subject_marks?.[s.id];
                     if (!sm) return `<td>—</td>`;
@@ -781,7 +783,7 @@
                   <td class="num">${r.percent}% (${esc(r.grade)})</td>
                   <td class="num">${r.rank ?? "—"}</td>
                   <td><span class="badge ${r.result === "Pass" ? "b-paid" : "b-due"}">${esc(r.result)}</span></td>
-                </tr>`).join("") : `<tr><td colspan="${7 + f.subjects.length}" style="text-align:center;padding:24px;color:var(--muted);">No data available. Click Search to load results.</td></tr>`}
+                </tr>`).join("") : `<tr><td colspan="${8 + f.subjects.length}" style="text-align:center;padding:24px;color:var(--muted);">Select criteria and click Search to load results.</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -789,16 +791,16 @@
 
     container.querySelector("#resGrp").onchange = (e) => {
       f.groupId = e.target.value;
-      const list = examsForGroup(f.groupId);
-      f.examId = list[0] ? String(list[0].id) : "";
+      f.examId = "";
+      f.rows = [];
       renderExamResult(container);
     };
     container.querySelector("#resEx").onchange = (e) => { f.examId = e.target.value; };
     container.querySelector("#resSes").onchange = (e) => { f.session = e.target.value; };
-    container.querySelector("#resCls").onchange = (e) => { f.className = e.target.value; f.section = sectionsForClass(f.className)[0] || ""; renderExamResult(container); };
+    container.querySelector("#resCls").onchange = (e) => { f.className = e.target.value; f.section = ""; renderExamResult(container); };
     container.querySelector("#resSec").onchange = (e) => { f.section = e.target.value; };
     container.querySelector("#resSearchBtn").onclick = async () => {
-      if (!f.examId) return showToast("Select an exam");
+      if (!f.groupId || !f.examId || !f.className) return showToast("Please select Exam Group, Exam, and Class");
       const q = new URLSearchParams({ exam_id: f.examId, class_name: f.className, section: f.section });
       const res = await csApi(`/api/examinations/results?${q}`);
       f.subjects = res.subjects || [];
@@ -832,7 +834,7 @@
           <p class="page-sub">Examinations &rarr; Configure printable admit card templates and visible student fields.</p>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start;">
+      <div class="split-grid">
         <div class="panel">
           <div class="panel-head"><div class="panel-title">${ed ? "Edit Admit Card" : "Add Admit Card"}</div></div>
           <form id="admitCardForm" class="panel-body" style="display:grid;gap:12px;">
@@ -843,12 +845,12 @@
             ].map(([k, lbl, req]) => `
               <div>
                 <label class="field-label">${lbl}</label>
-                <input class="input" name="${k}" ${req ? "required" : ""} value="${esc(ed?.[k] || "")}" />
+                <input class="field-input" name="${k}" ${req ? "required" : ""} value="${esc(ed?.[k] || "")}" />
               </div>`).join("")}
             ${imgFields.map(([k, lbl]) => `
               <div>
                 <label class="field-label">${lbl}</label>
-                <input class="input" type="file" accept="image/*" data-admit-upload="${k}" />
+                <input class="field-input" type="file" accept="image/*" data-admit-upload="${k}" />
                 ${(ex.admitFormFiles[k] || ed?.[k]) ? `<div class="panel-sub" style="margin-top:4px;">Uploaded: ${esc(ex.admitFormFiles[k] || ed?.[k])}</div>` : ""}
               </div>`).join("")}
             <div style="display:grid;gap:8px;padding-top:6px;">
@@ -876,9 +878,11 @@
                     <td>${c.background_img ? `<img src="${esc(c.background_img)}" alt="" style="height:28px;border-radius:4px;" />` : "—"}</td>
                     <td><input type="radio" name="activeAdmit" data-act-admit="${c.id}" ${c.is_active ? "checked" : ""} /></td>
                     <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" data-prev-admit="${c.id}">View</button>
-                      <button class="btn btn-sm" data-edit-admit="${c.id}">Edit</button>
-                      <button class="btn btn-sm" data-del-admit="${c.id}">Delete</button>
+                      <div class="icon-actions">
+                        <button class="icon-btn primary" type="button" data-prev-admit="${c.id}" data-tip="Preview">${SVG.view}</button>
+                        <button class="icon-btn" type="button" data-edit-admit="${c.id}" data-tip="Edit">${SVG.edit}</button>
+                        <button class="icon-btn danger" type="button" data-del-admit="${c.id}" data-tip="Delete">${SVG.del}</button>
+                      </div>
                     </td>
                   </tr>`).join("")}
               </tbody>
@@ -959,13 +963,8 @@
   // ==================== 5. PRINT ADMIT CARD ====================
   function renderPrintAdmitCard(container) {
     const f = ex.printAdmit;
-    if (!f.groupId && ex.examGroups.length) f.groupId = String(ex.examGroups[0].id);
-    const groupExams = examsForGroup(f.groupId);
-    if (!f.examId && groupExams.length) f.examId = String(groupExams[0].id);
-    if (!f.className && ex.classes.length) f.className = ex.classes[0].name;
-    const secs = sectionsForClass(f.className);
-    if (!f.section && secs.length) f.section = secs[0];
-    if (!f.templateId && ex.admitCards.length) f.templateId = String((ex.admitCards.find((c) => c.is_active) || ex.admitCards[0]).id);
+    const groupExams = f.groupId ? examsForGroup(f.groupId) : [];
+    const secs = f.className ? sectionsForClass(f.className) : [];
 
     container.innerHTML = `
       <div class="page-head">
@@ -977,12 +976,12 @@
       <div class="panel" style="margin-bottom:20px;">
         <div class="panel-head"><div class="panel-title">Select Criteria</div></div>
         <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
-          <div><label class="field-label">Exam Group *</label><select class="select-clean" id="paGrp" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name")}</select></div>
-          <div><label class="field-label">Exam *</label><select class="select-clean" id="paEx" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name")}</select></div>
-          <div><label class="field-label">Session *</label><select class="select-clean" id="paSes" style="width:100%;">${opts(SESSIONS, f.session)}</select></div>
-          <div><label class="field-label">Class *</label><select class="select-clean" id="paCls" style="width:100%;">${objOpts(ex.classes, f.className, "name", "name")}</select></div>
-          <div><label class="field-label">Section *</label><select class="select-clean" id="paSec" style="width:100%;">${opts(secs, f.section)}</select></div>
-          <div><label class="field-label">Template *</label><select class="select-clean" id="paTpl" style="width:100%;">${objOpts(ex.admitCards, f.templateId, "id", "template")}</select></div>
+          <div><label class="field-label">Exam Group *</label><select class="select-clean" id="paGrp" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name", "Select")}</select></div>
+          <div><label class="field-label">Exam *</label><select class="select-clean" id="paEx" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name", "Select")}</select></div>
+          <div><label class="field-label">Session *</label><select class="select-clean" id="paSes" style="width:100%;">${opts(SESSIONS, f.session, "Select")}</select></div>
+          <div><label class="field-label">Class *</label><select class="select-clean" id="paCls" style="width:100%;">${objOpts(ex.classes, f.className, "name", "name", "Select")}</select></div>
+          <div><label class="field-label">Section</label><select class="select-clean" id="paSec" style="width:100%;">${opts(secs, f.section, "All Sections")}</select></div>
+          <div><label class="field-label">Template *</label><select class="select-clean" id="paTpl" style="width:100%;">${objOpts(ex.admitCards, f.templateId, "id", "template", "Select")}</select></div>
           <div><button class="btn btn-primary" type="button" id="paSearchBtn" style="width:100%;">Search</button></div>
         </div>
       </div>
@@ -991,7 +990,7 @@
           <div class="panel-title">Student List</div>
           <button class="btn btn-primary btn-sm" type="button" id="paGenerateBtn">Generate</button>
         </div>
-        <div class="panel-body" style="padding:0;">
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
           <table class="table">
             <thead><tr><th><input type="checkbox" id="paAllChk" /></th><th>Admission No</th><th>Student Name</th><th>Father Name</th><th>Date Of Birth</th><th>Gender</th><th>Mobile Number</th></tr></thead>
             <tbody>
@@ -1010,15 +1009,15 @@
         </div>
       </div>`;
 
-    container.querySelector("#paGrp").onchange = (e) => { f.groupId = e.target.value; f.examId = String(examsForGroup(f.groupId)[0]?.id || ""); renderPrintAdmitCard(container); };
+    container.querySelector("#paGrp").onchange = (e) => { f.groupId = e.target.value; f.examId = ""; f.students = []; renderPrintAdmitCard(container); };
     container.querySelector("#paEx").onchange = (e) => { f.examId = e.target.value; };
     container.querySelector("#paSes").onchange = (e) => { f.session = e.target.value; };
-    container.querySelector("#paCls").onchange = (e) => { f.className = e.target.value; f.section = sectionsForClass(f.className)[0] || ""; renderPrintAdmitCard(container); };
+    container.querySelector("#paCls").onchange = (e) => { f.className = e.target.value; f.section = ""; renderPrintAdmitCard(container); };
     container.querySelector("#paSec").onchange = (e) => { f.section = e.target.value; };
     container.querySelector("#paTpl").onchange = (e) => { f.templateId = e.target.value; };
     container.querySelector("#paAllChk").onchange = (e) => { container.querySelectorAll(".pa-chk").forEach((c) => { c.checked = e.target.checked; }); };
     container.querySelector("#paSearchBtn").onclick = async () => {
-      if (!f.examId) return;
+      if (!f.groupId || !f.examId || !f.className) return showToast("Please select Exam Group, Exam, and Class");
       const q = new URLSearchParams({ exam_id: f.examId, class_name: f.className, section: f.section });
       const res = await csApi(`/api/examinations/results?${q}`);
       f.students = res.rows || [];
@@ -1086,7 +1085,7 @@
           <p class="page-sub">Examinations &rarr; Design printable marksheet templates and toggle visible fields.</p>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start;">
+      <div class="split-grid">
         <div class="panel">
           <div class="panel-head"><div class="panel-title">${ed ? "Edit Marksheet" : "Add Marksheet"}</div></div>
           <form id="marksheetForm" class="panel-body" style="display:grid;gap:12px;">
@@ -1098,12 +1097,12 @@
             ].map(([k, lbl, req]) => `
               <div>
                 <label class="field-label">${lbl}</label>
-                <input class="input" name="${k}" ${req ? "required" : ""} value="${esc(ed?.[k] || "")}" />
+                <input class="field-input" name="${k}" ${req ? "required" : ""} value="${esc(ed?.[k] || "")}" />
               </div>`).join("")}
             ${imgFields.map(([k, lbl]) => `
               <div>
                 <label class="field-label">${lbl}</label>
-                <input class="input" type="file" accept="image/*" data-ms-upload="${k}" />
+                <input class="field-input" type="file" accept="image/*" data-ms-upload="${k}" />
               </div>`).join("")}
             <div style="display:grid;gap:8px;padding-top:6px;">
               ${MARKSHEET_TOGGLES.map(([k, lbl]) => `
@@ -1129,8 +1128,10 @@
                     <td><strong>${esc(m.template)}</strong></td>
                     <td>${m.background_img ? `<img src="${esc(m.background_img)}" alt="" style="height:28px;border-radius:4px;" />` : "—"}</td>
                     <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" data-edit-ms="${m.id}">Edit</button>
-                      <button class="btn btn-sm" data-del-ms="${m.id}">Delete</button>
+                      <div class="icon-actions">
+                        <button class="icon-btn" type="button" data-edit-ms="${m.id}" data-tip="Edit">${SVG.edit}</button>
+                        <button class="icon-btn danger" type="button" data-del-ms="${m.id}" data-tip="Delete">${SVG.del}</button>
+                      </div>
                     </td>
                   </tr>`).join("")}
               </tbody>
@@ -1196,13 +1197,8 @@
   // ==================== 7. PRINT MARKSHEET ====================
   function renderPrintMarksheet(container) {
     const f = ex.printMarksheet;
-    if (!f.groupId && ex.examGroups.length) f.groupId = String(ex.examGroups[0].id);
-    const groupExams = examsForGroup(f.groupId);
-    if (!f.examId && groupExams.length) f.examId = String(groupExams[0].id);
-    if (!f.className && ex.classes.length) f.className = ex.classes[0].name;
-    const secs = sectionsForClass(f.className);
-    if (!f.section && secs.length) f.section = secs[0];
-    if (!f.templateId && ex.marksheets.length) f.templateId = String(ex.marksheets[0].id);
+    const groupExams = f.groupId ? examsForGroup(f.groupId) : [];
+    const secs = f.className ? sectionsForClass(f.className) : [];
 
     container.innerHTML = `
       <div class="page-head">
@@ -1214,12 +1210,12 @@
       <div class="panel" style="margin-bottom:20px;">
         <div class="panel-head"><div class="panel-title">Select Criteria</div></div>
         <div class="panel-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
-          <div><label class="field-label">Exam Group *</label><select class="select-clean" id="pmGrp" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name")}</select></div>
-          <div><label class="field-label">Exam *</label><select class="select-clean" id="pmEx" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name")}</select></div>
-          <div><label class="field-label">Session *</label><select class="select-clean" id="pmSes" style="width:100%;">${opts(SESSIONS, f.session)}</select></div>
-          <div><label class="field-label">Class *</label><select class="select-clean" id="pmCls" style="width:100%;">${objOpts(ex.classes, f.className, "name", "name")}</select></div>
-          <div><label class="field-label">Section *</label><select class="select-clean" id="pmSec" style="width:100%;">${opts(secs, f.section)}</select></div>
-          <div><label class="field-label">Marksheet Template *</label><select class="select-clean" id="pmTpl" style="width:100%;">${objOpts(ex.marksheets, f.templateId, "id", "template")}</select></div>
+          <div><label class="field-label">Exam Group *</label><select class="select-clean" id="pmGrp" style="width:100%;">${objOpts(ex.examGroups, f.groupId, "id", "name", "Select")}</select></div>
+          <div><label class="field-label">Exam *</label><select class="select-clean" id="pmEx" style="width:100%;">${objOpts(groupExams, f.examId, "id", "name", "Select")}</select></div>
+          <div><label class="field-label">Session *</label><select class="select-clean" id="pmSes" style="width:100%;">${opts(SESSIONS, f.session, "Select")}</select></div>
+          <div><label class="field-label">Class *</label><select class="select-clean" id="pmCls" style="width:100%;">${objOpts(ex.classes, f.className, "name", "name", "Select")}</select></div>
+          <div><label class="field-label">Section</label><select class="select-clean" id="pmSec" style="width:100%;">${opts(secs, f.section, "All Sections")}</select></div>
+          <div><label class="field-label">Marksheet Template *</label><select class="select-clean" id="pmTpl" style="width:100%;">${objOpts(ex.marksheets, f.templateId, "id", "template", "Select")}</select></div>
           <div><button class="btn btn-primary" type="button" id="pmSearchBtn" style="width:100%;">Search</button></div>
         </div>
       </div>
@@ -1228,7 +1224,7 @@
           <div class="panel-title">Student List</div>
           <button class="btn btn-primary btn-sm" type="button" id="pmGenerateBtn">Generate</button>
         </div>
-        <div class="panel-body" style="padding:0;">
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
           <table class="table">
             <thead><tr><th><input type="checkbox" id="pmAllChk" /></th><th>Admission No</th><th>Roll No</th><th>Student Name</th><th>Grand Total</th><th>Percent</th><th>Result</th></tr></thead>
             <tbody>
@@ -1247,15 +1243,15 @@
         </div>
       </div>`;
 
-    container.querySelector("#pmGrp").onchange = (e) => { f.groupId = e.target.value; f.examId = String(examsForGroup(f.groupId)[0]?.id || ""); renderPrintMarksheet(container); };
+    container.querySelector("#pmGrp").onchange = (e) => { f.groupId = e.target.value; f.examId = ""; f.rows = []; renderPrintMarksheet(container); };
     container.querySelector("#pmEx").onchange = (e) => { f.examId = e.target.value; };
     container.querySelector("#pmSes").onchange = (e) => { f.session = e.target.value; };
-    container.querySelector("#pmCls").onchange = (e) => { f.className = e.target.value; f.section = sectionsForClass(f.className)[0] || ""; renderPrintMarksheet(container); };
+    container.querySelector("#pmCls").onchange = (e) => { f.className = e.target.value; f.section = ""; renderPrintMarksheet(container); };
     container.querySelector("#pmSec").onchange = (e) => { f.section = e.target.value; };
     container.querySelector("#pmTpl").onchange = (e) => { f.templateId = e.target.value; };
     container.querySelector("#pmAllChk").onchange = (e) => { container.querySelectorAll(".pm-chk").forEach((c) => { c.checked = e.target.checked; }); };
     container.querySelector("#pmSearchBtn").onclick = async () => {
-      if (!f.examId) return;
+      if (!f.groupId || !f.examId || !f.className) return showToast("Please select Exam Group, Exam, and Class");
       const q = new URLSearchParams({ exam_id: f.examId, class_name: f.className, section: f.section });
       const res = await csApi(`/api/examinations/results?${q}`);
       f.rows = res.rows || [];
@@ -1323,18 +1319,18 @@
           <p class="page-sub">Examinations &rarr; Define grade bands and grade points per exam type.</p>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start;">
+      <div class="split-grid">
         <div class="panel">
           <div class="panel-head"><div class="panel-title">${ed ? "Edit Marks Grade" : "Add Marks Grade"}</div></div>
           <form id="gradeForm" class="panel-body" style="display:grid;gap:12px;">
             <div><label class="field-label">Exam Type *</label><select class="select-clean" name="exam_type" required style="width:100%;">${opts(ex.examTypes, ed?.exam_type || "", "Select")}</select></div>
-            <div><label class="field-label">Grade Name *</label><input class="input" name="name" required value="${esc(ed?.name || "")}" /></div>
+            <div><label class="field-label">Grade Name *</label><input class="field-input" name="name" required placeholder="e.g. A+" value="${esc(ed?.name || "")}" /></div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div><label class="field-label">Percent From *</label><input class="input" type="number" step="0.01" name="percent_from" required value="${esc(ed?.percent_from ?? "")}" /></div>
-              <div><label class="field-label">Percent Upto *</label><input class="input" type="number" step="0.01" name="percent_upto" required value="${esc(ed?.percent_upto ?? "")}" /></div>
+              <div><label class="field-label">Percent From *</label><input class="field-input" type="number" step="0.01" name="percent_from" required value="${esc(ed?.percent_from ?? "")}" /></div>
+              <div><label class="field-label">Percent Upto *</label><input class="field-input" type="number" step="0.01" name="percent_upto" required value="${esc(ed?.percent_upto ?? "")}" /></div>
             </div>
-            <div><label class="field-label">Grade Point *</label><input class="input" type="number" step="0.01" name="grade_point" required value="${esc(ed?.grade_point ?? "0.0")}" /></div>
-            <div><label class="field-label">Description</label><textarea class="input" name="description" rows="2">${esc(ed?.description || "")}</textarea></div>
+            <div><label class="field-label">Grade Point *</label><input class="field-input" type="number" step="0.01" name="grade_point" required value="${esc(ed?.grade_point ?? "0.0")}" /></div>
+            <div><label class="field-label">Description</label><textarea class="field-input" name="description" rows="2">${esc(ed?.description || "")}</textarea></div>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               ${ed ? `<button class="btn" type="button" id="cancelGradeEdit">Cancel</button>` : ""}
               <button class="btn btn-primary" type="submit">${ed ? "Update" : "Save"}</button>
@@ -1355,8 +1351,10 @@
                     <td class="num">${Number(g.grade_point).toFixed(1)}</td>
                     <td>${esc(g.description || "—")}</td>
                     <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" data-edit-grade="${g.id}">Edit</button>
-                      <button class="btn btn-sm" data-del-grade="${g.id}">Delete</button>
+                      <div class="icon-actions">
+                        <button class="icon-btn" type="button" data-edit-grade="${g.id}" data-tip="Edit">${SVG.edit}</button>
+                        <button class="icon-btn danger" type="button" data-del-grade="${g.id}" data-tip="Delete">${SVG.del}</button>
+                      </div>
                     </td>
                   </tr>`).join("")).join("")}
               </tbody>
@@ -1402,13 +1400,13 @@
           <p class="page-sub">Examinations &rarr; Configure First, Second, and Third division percentage ranges.</p>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start;">
+      <div class="split-grid">
         <div class="panel">
           <div class="panel-head"><div class="panel-title">${ed ? "Edit Marks Division" : "Add Marks Division"}</div></div>
           <form id="divisionForm" class="panel-body" style="display:grid;gap:12px;">
-            <div><label class="field-label">Division Name *</label><input class="input" name="name" required value="${esc(ed?.name || "")}" /></div>
-            <div><label class="field-label">Percent From *</label><input class="input" type="number" step="0.01" name="percent_from" required value="${esc(ed?.percent_from ?? "")}" /></div>
-            <div><label class="field-label">Percent Upto *</label><input class="input" type="number" step="0.01" name="percent_upto" required value="${esc(ed?.percent_upto ?? "")}" /></div>
+            <div><label class="field-label">Division Name *</label><input class="field-input" name="name" required placeholder="e.g. First" value="${esc(ed?.name || "")}" /></div>
+            <div><label class="field-label">Percent From *</label><input class="field-input" type="number" step="0.01" name="percent_from" required value="${esc(ed?.percent_from ?? "")}" /></div>
+            <div><label class="field-label">Percent Upto *</label><input class="field-input" type="number" step="0.01" name="percent_upto" required value="${esc(ed?.percent_upto ?? "")}" /></div>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               ${ed ? `<button class="btn" type="button" id="cancelDivEdit">Cancel</button>` : ""}
               <button class="btn btn-primary" type="submit">${ed ? "Update" : "Save"}</button>
@@ -1427,8 +1425,10 @@
                     <td class="num">${Number(d.percent_from).toFixed(2)}</td>
                     <td class="num">${Number(d.percent_upto).toFixed(2)}</td>
                     <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" data-edit-div="${d.id}">Edit</button>
-                      <button class="btn btn-sm" data-del-div="${d.id}">Delete</button>
+                      <div class="icon-actions">
+                        <button class="icon-btn" type="button" data-edit-div="${d.id}" data-tip="Edit">${SVG.edit}</button>
+                        <button class="icon-btn danger" type="button" data-del-div="${d.id}" data-tip="Delete">${SVG.del}</button>
+                      </div>
                     </td>
                   </tr>`).join("")}
               </tbody>

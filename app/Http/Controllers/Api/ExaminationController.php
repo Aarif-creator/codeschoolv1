@@ -53,7 +53,7 @@ class ExaminationController extends Controller
     public function upload(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:4096'],
+            'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
         $file = $data['file'];
@@ -169,7 +169,11 @@ class ExaminationController extends Controller
 
         DB::transaction(function () use ($group, $data) {
             ExamConnection::where('exam_group_id', $group->id)->delete();
+            $validExamIds = Exam::where('exam_group_id', $group->id)->pluck('id')->all();
             foreach ($data['items'] as $row) {
+                if (! in_array((int) $row['exam_id'], $validExamIds, true)) {
+                    continue;
+                }
                 ExamConnection::create([
                     'exam_group_id' => $group->id,
                     'exam_id' => $row['exam_id'],
@@ -347,8 +351,14 @@ class ExaminationController extends Controller
             'rows.*.note' => ['nullable', 'string', 'max:255'],
         ]);
 
-        DB::transaction(function () use ($data) {
+        ExamSubject::where('exam_id', $exam->id)->findOrFail($data['exam_subject_id']);
+        $validStudentIds = ExamStudent::where('exam_id', $exam->id)->pluck('id')->all();
+
+        DB::transaction(function () use ($data, $validStudentIds) {
             foreach ($data['rows'] as $row) {
+                if (! in_array((int) $row['exam_student_id'], $validStudentIds, true)) {
+                    continue;
+                }
                 $absent = (bool) ($row['is_absent'] ?? false);
                 ExamMark::updateOrCreate(
                     [
@@ -406,9 +416,16 @@ class ExaminationController extends Controller
         })->sortByDesc('total')->values();
 
         DB::transaction(function () use ($scored) {
-            $rank = 1;
+            $pos = 0;
+            $rank = 0;
+            $prevTotal = null;
             foreach ($scored as $row) {
-                $row['es']->update(['rank' => $rank++]);
+                $pos++;
+                if ($prevTotal === null || $row['total'] < $prevTotal) {
+                    $rank = $pos;
+                    $prevTotal = $row['total'];
+                }
+                $row['es']->update(['rank' => $rank]);
             }
         });
 
@@ -427,7 +444,7 @@ class ExaminationController extends Controller
         $exam = Exam::with('group')->findOrFail($examId);
         $examType = $exam->group?->exam_type ?? 'General Purpose (Pass/Fail)';
         $subjects = ExamSubject::where('exam_id', $exam->id)->orderBy('date_from')->orderBy('id')->get();
-        $grades = ExamGrade::where('exam_type', $examType)->orderBy('percent_from')->get();
+        $grades = ExamGrade::where('exam_type', $examType)->orderByDesc('percent_from')->get();
         $divisions = ExamDivision::orderByDesc('percent_from')->get();
 
         $examStudents = ExamStudent::with(['student', 'marks'])

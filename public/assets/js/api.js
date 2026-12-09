@@ -4,9 +4,14 @@
   const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   async function csApi(url, options = {}) {
+    const body =
+      options.body && typeof options.body === "object" && !(options.body instanceof FormData)
+        ? JSON.stringify(options.body)
+        : options.body;
     const res = await fetch(url, {
       credentials: "same-origin",
       ...options,
+      body,
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",

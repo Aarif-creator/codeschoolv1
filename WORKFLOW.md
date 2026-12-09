@@ -56,11 +56,16 @@
   - Migrated & seeded `academic_sections`, `academic_classes`, `academic_subjects`, `academic_subject_groups`, `academic_class_teachers`, `academic_timetables`; built `AcademicsController` (`/api/academics/*`) & `public/assets/js/academics-views.js` (including Quick Timetable Generator & Promote Students, cross-wired to `hr_staff` teachers and `Attendance`).
 - **Step 12 (Done):** **Human Resource (HR) Full-Stack (All 10 Screens):**
   - Migrated & seeded `hr_lookups`, `hr_staff`, `hr_staff_attendances`, `hr_staff_leaves`, `hr_payrolls`, `hr_teacher_ratings`; built `HrController` (`/api/hr/*`) & `public/assets/js/hr-views.js` (Staff Directory, Disabled Staff, Staff Attendance, Payroll + Payslip, Approve Leave Request, Apply Leave, Leave Type, Teachers Rating with Admin Approve/Reject/Delete, Department, Designation).
+- **Step 13 (Done):** **Examinations Full-Stack (All 9 Screens) + UI/Dark-Mode/Sidebar Polish:**
+  - Migrated & seeded `exam_groups`, `exams`, `exam_connections`, `exam_subjects`, `exam_students`, `exam_marks`, `exam_grades`, `exam_divisions`, `exam_admit_cards`, `exam_marksheets`; built `ExaminationController` (`/api/examinations/*`) & `public/assets/js/examinations-views.js` (Exam Group + Exam List, New/Edit Exam, Link Exams, Assign Students, Exam Subjects, Exam Marks, Teacher Remark, Generate Rank, Exam Schedule, Exam Result, Design/Print Admit Card & Marksheet, Marks Grade, Marks Division).
+  - Wired `Front Office`, `Attendance`, `Academics`, and `Human Resource` sidebar links in `app.js`; fixed `.input` dark-mode styling & `color-scheme: dark`, `.icon-btn` sizing/centering, `.split-grid`, `csApi` JSON body serialization in `api.js`, plus upload/IDOR/ranking/grade-boundary fixes in `ExaminationController.php`.
+  - Passed live Chrome QA (`http://127.0.0.1:8090`, 0 console errors, 35/35 HTTP 200s, `+ New Exam` create & delete verified).
 
-## Doing Next (Step 13+)
-1. **Live Browser QA on `http://127.0.0.1:8090`** across Front Office, Income & Expenses, Attendance, Academics, and HR.
-2. **Wire remaining System Setting screens** (`Session Setting`, `Notification Setting`, `Whatsapp Messaging`) and build remaining Admin modules (**Examinations**, **Communicate**, **Homework**, **Lesson Plan**, etc.) full-stack.
-3. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
+## Doing Next (Step 14+)
+1. **Examinations parity & RBAC:** Combine linked-exam weightages in `Exam Result`, expose `credit_hours` in `Exam Subjects` for GPA exams, and enforce per-role `roles.perms` checks on API routes.
+2. **UI icon/placeholder polish:** Swap remaining Unicode `✎`/`×` buttons to SVG `.icon-btn`s and improve `"e.g. ..."` placeholders in older modules (`Finance`, `HR`, `Academics`, `Front Office`).
+3. **Wire remaining System Setting screens** (`Session Setting`, `Notification Setting`, `Whatsapp Messaging`) and build remaining Admin modules (**Communicate**, **Homework**, **Lesson Plan**, etc.) full-stack.
+4. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
 
 ## Notes to Remember in Next Chat
 - **At the start of every session, explicitly tell the user: "Using Ponytail (ultra)."**
