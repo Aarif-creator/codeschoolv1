@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\FrontOfficeController;
 use App\Http\Controllers\Api\HrController;
+use App\Http\Controllers\Api\LessonPlanController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\StudentController;
@@ -54,6 +55,23 @@ Route::prefix('api')->group(function () {
             Route::delete('/logs/{log}', [CommunicateController::class, 'destroyLog']);
             Route::post('/logs/bulk-delete', [CommunicateController::class, 'bulkDeleteLogs']);
             Route::post('/credentials', [CommunicateController::class, 'sendCredentials']);
+        });
+
+        Route::prefix('lesson-plan')->group(function () {
+            Route::get('/bootstrap', [LessonPlanController::class, 'bootstrap']);
+            Route::post('/upload', [LessonPlanController::class, 'upload']);
+            Route::post('/lessons', [LessonPlanController::class, 'storeLessons']);
+            Route::put('/lessons/{lesson}', [LessonPlanController::class, 'updateLesson']);
+            Route::delete('/lessons/{lesson}', [LessonPlanController::class, 'destroyLesson']);
+            Route::post('/topics', [LessonPlanController::class, 'storeTopics']);
+            Route::put('/topics/{topic}', [LessonPlanController::class, 'updateTopic']);
+            Route::post('/topics/{topic}/status', [LessonPlanController::class, 'toggleTopicStatus']);
+            Route::delete('/topics/{topic}', [LessonPlanController::class, 'destroyTopic']);
+            Route::post('/copy', [LessonPlanController::class, 'copyLessons']);
+            Route::post('/syllabi', [LessonPlanController::class, 'storeSyllabus']);
+            Route::put('/syllabi/{syllabus}', [LessonPlanController::class, 'updateSyllabus']);
+            Route::delete('/syllabi/{syllabus}', [LessonPlanController::class, 'destroySyllabus']);
+            Route::post('/syllabi/{syllabus}/comments', [LessonPlanController::class, 'addComment']);
         });
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
         Route::put('/auth/password', [AuthController::class, 'updatePassword']);

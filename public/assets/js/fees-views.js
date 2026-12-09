@@ -1439,10 +1439,10 @@ function renderFeesGroupView() {
                   <tr>
                     <td><strong>${g.name}</strong></td>
                     <td>${g.desc || "—"}</td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" type="button" data-fg-edit="${g.id}" title="Edit">&#9998;</button>
-                      <button class="btn btn-sm" type="button" data-fg-del="${g.id}" title="Delete">&times;</button>
-                    </td>
+                    <td><div class="icon-actions">
+                      ${csActionBtn("edit", "Edit", `data-fg-edit="${g.id}"`)}
+                      ${csActionBtn("del", "Delete", `data-fg-del="${g.id}"`)}
+                    </div></td>
                   </tr>`
                   )
                   .join("")}
@@ -1555,10 +1555,10 @@ function renderFeesTypeView() {
                   <tr>
                     <td><strong>${t.name}</strong></td>
                     <td class="num">${t.code}</td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" type="button" data-ft-edit="${t.id}" title="Edit">&#9998;</button>
-                      <button class="btn btn-sm" type="button" data-ft-del="${t.id}" title="Delete">&times;</button>
-                    </td>
+                    <td><div class="icon-actions">
+                      ${csActionBtn("edit", "Edit", `data-ft-edit="${t.id}"`)}
+                      ${csActionBtn("del", "Delete", `data-ft-del="${t.id}"`)}
+                    </div></td>
                   </tr>`
                   )
                   .join("")}
@@ -1712,10 +1712,10 @@ function renderFeesDiscountView() {
                     <td class="num">${d.amount !== "" ? "$" + fmtMoney(d.amount) : "—"}</td>
                     <td class="num">${d.uses}</td>
                     <td class="num">${d.expiry || "—"}</td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" type="button" data-fd-edit="${d.id}" title="Edit">&#9998;</button>
-                      <button class="btn btn-sm" type="button" data-fd-del="${d.id}" title="Delete">&times;</button>
-                    </td>
+                    <td><div class="icon-actions">
+                      ${csActionBtn("edit", "Edit", `data-fd-edit="${d.id}"`)}
+                      ${csActionBtn("del", "Delete", `data-fd-del="${d.id}"`)}
+                    </div></td>
                   </tr>`
                   )
                   .join("")}
@@ -2121,11 +2121,11 @@ function renderFeesMasterView() {
                                   <td class="num" style="white-space:nowrap;">$${fmtMoney(m.amount)}</td>
                                   <td style="white-space:nowrap;">${m.fineType}${m.fineAmt ? ` ($${fmtMoney(m.fineAmt)})` : ""}</td>
                                   <td class="num" style="white-space:nowrap;">${m.dueDate}</td>
-                                  <td style="text-align:right;white-space:nowrap;">
-                                    ${idx === 0 ? `<button class="btn btn-primary btn-sm" type="button" data-fm-assign="${g.id}" title="Assign Fees Group"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></button>` : ""}
-                                    <button class="btn btn-sm" type="button" data-fm-edit="${m.id}" title="Edit">&#9998;</button>
-                                    <button class="btn btn-sm" type="button" data-fm-del="${m.id}" title="Delete">&times;</button>
-                                  </td>
+                                  <td><div class="icon-actions">
+                                    ${idx === 0 ? `<button class="icon-btn" type="button" data-fm-assign="${g.id}" data-tip="Assign Fees Group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></button>` : ""}
+                                    ${csActionBtn("edit", "Edit", `data-fm-edit="${m.id}"`)}
+                                    ${csActionBtn("del", "Delete", `data-fm-del="${m.id}"`)}
+                                  </div></td>
                                 </tr>`;
                             })
                             .join("")

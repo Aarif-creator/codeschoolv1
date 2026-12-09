@@ -11,6 +11,7 @@ use App\Models\Notice;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Student;
+use App\Services\NotificationDispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -144,19 +145,24 @@ class CommunicateController extends Controller
         ]);
 
         $isSched = $data['send_mode'] === 'schedule';
+        $recipients = $data['recipients'] ?? [];
+        $status = $isSched
+            ? 'Scheduled'
+            : $this->dispatchNow($data['channel'], $data['title'], $data['message'], $recipients, $data['sms_template_id'] ?? null);
+
         $log = CommunicateLog::create([
             'title' => $data['title'],
             'message' => $data['message'],
             'channel' => $data['channel'],
             'send_mode' => $data['send_mode'],
             'target_type' => $data['target_type'],
-            'recipients' => $data['recipients'] ?? [],
+            'recipients' => $recipients,
             'sms_template_id' => $data['sms_template_id'] ?? null,
             'attachment_url' => $data['attachment_url'] ?? null,
             'attachment_name' => $data['attachment_name'] ?? null,
             'sent_at' => $isSched ? null : now()->format('Y-m-d H:i'),
             'schedule_date' => $isSched ? ($data['schedule_date'] ?: now()->addHour()->format('Y-m-d H:i')) : null,
-            'status' => $isSched ? 'Scheduled' : 'Sent',
+            'status' => $status,
         ]);
 
         return response()->json(['log' => $log], 201);
@@ -164,13 +170,57 @@ class CommunicateController extends Controller
 
     public function triggerScheduled(CommunicateLog $log): JsonResponse
     {
+        $status = $this->dispatchNow(
+            $log->channel,
+            $log->title,
+            $log->message,
+            is_array($log->recipients) ? $log->recipients : [],
+            $log->sms_template_id
+        );
+
         $log->update([
             'send_mode' => 'now',
-            'status' => 'Sent',
+            'status' => $status,
             'sent_at' => now()->format('Y-m-d H:i'),
         ]);
 
         return response()->json(['log' => $log->fresh()]);
+    }
+
+    private function dispatchNow(string $channel, string $title, string $message, array $recipients, ?string $templateId = null): string
+    {
+        if (! in_array($channel, ['email', 'sms'], true)) {
+            return 'Sent';
+        }
+
+        $attempted = 0;
+        $succeeded = 0;
+        foreach ($recipients as $r) {
+            $raw = is_array($r) ? ($r['email'] ?? $r['phone'] ?? $r['mobile'] ?? '') : (string) $r;
+            $raw = trim($raw);
+            if ($channel === 'email' && filter_var($raw, FILTER_VALIDATE_EMAIL)) {
+                $res = NotificationDispatcher::sendEmail($raw, $title, $message);
+                if ($res !== null) {
+                    $attempted++;
+                    if ($res) {
+                        $succeeded++;
+                    }
+                }
+            } elseif ($channel === 'sms' && ! str_contains($raw, '@')) {
+                $phone = preg_replace('/[^0-9+]/', '', $raw);
+                if (strlen($phone) >= 7) {
+                    $res = NotificationDispatcher::sendSms($phone, $message, $templateId);
+                    if ($res !== null) {
+                        $attempted++;
+                        if ($res) {
+                            $succeeded++;
+                        }
+                    }
+                }
+            }
+        }
+
+        return ($attempted > 0 && $succeeded === 0) ? 'Failed' : 'Sent';
     }
 
     public function destroyLog(CommunicateLog $log): JsonResponse

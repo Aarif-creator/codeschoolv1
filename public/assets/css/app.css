@@ -719,7 +719,8 @@ tbody tr:first-child .icon-btn[data-tip]:focus-visible::after { transform: trans
 .icon-btn svg { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke-width: 2.35; }
 .icon-btn:hover { background: var(--surface); color: var(--ink); border-color: var(--ink-muted); }
 table .icon-btn,
-.panel .icon-btn {
+.panel .icon-btn,
+.icon-actions .icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 8px;
@@ -728,14 +729,16 @@ table .icon-btn,
   color: #fff;
 }
 table .icon-btn:hover,
-.panel .icon-btn:hover {
+.panel .icon-btn:hover,
+.icon-actions .icon-btn:hover {
   background: #6d28d9;
   border-color: #6d28d9;
   color: #fff;
   transform: translateY(-1px);
 }
 table .icon-btn.danger:hover,
-.panel .icon-btn.danger:hover {
+.panel .icon-btn.danger:hover,
+.icon-actions .icon-btn.danger:hover {
   background: var(--rose);
   border-color: var(--rose);
   color: #fff;

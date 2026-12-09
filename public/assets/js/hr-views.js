@@ -140,10 +140,10 @@
                                   <span class="badge">${esc(s.role)}</span>
                                   ${s.designation ? `<span class="badge">${esc(s.designation)}</span>` : ""}
                                 </div>
-                                <div style="display:flex;gap:6px;margin-top:10px;">
-                                  <button class="btn btn-sm" data-sact="edit" data-id="${s.id}" type="button">Edit</button>
+                                <div class="icon-actions" style="justify-content:flex-start;margin-top:10px;">
+                                  ${csActionBtn("edit", "Edit", `data-sact="edit" data-id="${s.id}"`)}
                                   <button class="btn btn-sm" data-sact="toggle" data-id="${s.id}" type="button">${isDisabled ? "Enable" : "Disable"}</button>
-                                  ${isDisabled ? `<button class="btn btn-sm" data-sact="del" data-id="${s.id}" style="color:#ef4444;" type="button">Delete</button>` : ""}
+                                  ${isDisabled ? csActionBtn("del", "Delete", `data-sact="del" data-id="${s.id}"`) : ""}
                                 </div>
                               </div>
                             </div>`;
@@ -162,10 +162,10 @@
                       <td>${esc(s.department || "—")}</td>
                       <td>${esc(s.designation || "—")}</td>
                       <td class="num">${esc(s.phone || "—")}</td>
-                      <td style="text-align:right;white-space:nowrap;">
-                        <button class="btn btn-sm" data-sact="edit" data-id="${s.id}" type="button">&#9998;</button>
+                      <td><div class="icon-actions">
+                        ${csActionBtn("edit", "Edit", `data-sact="edit" data-id="${s.id}"`)}
                         <button class="btn btn-sm" data-sact="toggle" data-id="${s.id}" type="button">${isDisabled ? "Enable" : "Disable"}</button>
-                      </td>
+                      </div></td>
                     </tr>`).join("")}
                   </tbody>
                 </table></div>`
@@ -734,7 +734,7 @@
           <div class="table-wrap"><table>
             <thead><tr><th>${fieldLabel}</th><th style="text-align:right;">Action</th></tr></thead>
             <tbody>
-              ${list.map((x) => `<tr><td><strong>${esc(x.name)}</strong></td><td style="text-align:right;"><button class="btn btn-sm" data-act="edit" data-id="${x.id}" type="button">&#9998;</button> <button class="btn btn-sm" data-act="del" data-id="${x.id}" style="color:#ef4444;" type="button">&times;</button></td></tr>`).join("")}
+              ${list.map((x) => `<tr><td><strong>${esc(x.name)}</strong></td><td><div class="icon-actions">${csActionBtn("edit", "Edit", `data-act="edit" data-id="${x.id}"`)} ${csActionBtn("del", "Delete", `data-act="del" data-id="${x.id}"`)}</div></td></tr>`).join("")}
             </tbody>
           </table></div>
         </div>

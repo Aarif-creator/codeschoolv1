@@ -129,7 +129,17 @@ const ADMIN_MENU = [
     ],
   },
   { title: "Annual Calendar", icon: "cal", items: ["Annual Calendar", "Holiday Type"] },
-  { title: "Lesson Plan", icon: "list", items: ["Copy Old Lessons", "Manage Lesson Plan", "Manage Syllabus Status", "Lesson", "Topic"] },
+  {
+    title: "Lesson Plan",
+    icon: "list",
+    items: [
+      { label: "Copy Old Lessons", view: "copy-old-lessons" },
+      { label: "Manage Lesson Plan", view: "manage-lesson-plan" },
+      { label: "Manage Syllabus Status", view: "manage-syllabus-status" },
+      { label: "Lesson", view: "lesson" },
+      { label: "Topic", view: "topic" },
+    ],
+  },
   {
     title: "Human Resource",
     icon: "users",
@@ -179,8 +189,8 @@ const ADMIN_MENU = [
       { label: "Session Setting", view: "session-setting" },
       { label: "Notification Setting", view: "notification-setting" },
       { label: "Whatsapp Messaging", view: "whatsapp-messaging" },
-      "SMS Setting",
-      "Email Setting",
+      { label: "SMS Setting", view: "sms-setting" },
+      { label: "Email Setting", view: "email-setting" },
       "Payment Methods",
       "Print Header Footer",
       "Thermal Print",
@@ -496,8 +506,8 @@ function renderLedger() {
   const badge = { Paid: "b-paid", Pending: "b-pending", Overdue: "b-overdue" };
   document.getElementById("ledgerBody").innerHTML = rows.length
     ? rows
-        .map(
-          (r) => `
+      .map(
+        (r) => `
       <tr>
         <td class="num"><strong>${r.id}</strong></td>
         <td><strong>${r.student}</strong><div class="panel-sub">${r.grade}</div></td>
@@ -506,8 +516,8 @@ function renderLedger() {
         <td><span class="badge ${badge[r.status]}">${r.status}</span></td>
         <td style="text-align:right"><button class="btn btn-sm" type="button" data-ledger-collect="${r.studentId || ""}">${r.status === "Paid" ? "Receipt" : "Collect"}</button></td>
       </tr>`
-        )
-        .join("")
+      )
+      .join("")
     : `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted)">No matching records</td></tr>`;
   document.querySelectorAll("[data-ledger-collect]").forEach((btn) =>
     btn.addEventListener("click", () => {
@@ -535,12 +545,12 @@ function renderQuickLinks() {
     <div class="mega-col">
       <h4>${g.title}</h4>
       ${g.items
-        .map((item) =>
-          typeof item === "string"
-            ? `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`
-            : `<a href="#" ${item.view ? `data-view-link="${item.view}"` : `data-soon="${item.soon}"`}>${item.label}</a>`
-        )
-        .join("")}
+          .map((item) =>
+            typeof item === "string"
+              ? `<a href="#" data-soon="${g.title} → ${item}">${item}</a>`
+              : `<a href="#" ${item.view ? `data-view-link="${item.view}"` : `data-soon="${item.soon}"`}>${item.label}</a>`
+          )
+          .join("")}
     </div>`
     )
     .join("");
@@ -662,6 +672,13 @@ function switchView(viewName) {
     "login-credentials-send",
     "email-template",
     "sms-template",
+    "sms-setting",
+    "email-setting",
+    "copy-old-lessons",
+    "manage-lesson-plan",
+    "manage-syllabus-status",
+    "lesson",
+    "topic",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -671,7 +688,7 @@ function switchView(viewName) {
     window.renderSettingsView(viewName);
   } else if (viewName === "general-setting" && window.renderGeneralSettingView) {
     window.renderGeneralSettingView();
-  } else if (["session-setting", "notification-setting", "whatsapp-messaging"].includes(viewName) && window.renderSystemSettingsView) {
+  } else if (["session-setting", "notification-setting", "whatsapp-messaging", "sms-setting", "email-setting"].includes(viewName) && window.renderSystemSettingsView) {
     window.renderSystemSettingsView(viewName);
   } else if (["collect-fees", "offline-payments", "search-fees-payment", "search-due-fees", "fees-master", "quick-fees", "fees-group", "fees-type", "fees-discount", "fees-carry-forward", "fees-reminder"].includes(viewName) && window.renderFeesView) {
     window.renderFeesView(viewName);
@@ -693,6 +710,8 @@ function switchView(viewName) {
     window.renderExaminationsView(viewName);
   } else if (["notice-board", "send-email", "send-sms", "email-sms-log", "schedule-email-sms-log", "login-credentials-send", "email-template", "sms-template"].includes(viewName) && window.renderCommunicateView) {
     window.renderCommunicateView(viewName);
+  } else if (["copy-old-lessons", "manage-lesson-plan", "manage-syllabus-status", "lesson", "topic"].includes(viewName) && window.renderLessonPlanView) {
+    window.renderLessonPlanView(viewName);
   } else if (viewName === "dashboard") {
     if (window.refreshDashboard) window.refreshDashboard();
   } else if (viewName !== "dashboard" && window.renderStudentView) {
@@ -701,6 +720,18 @@ function switchView(viewName) {
   document.getElementById("sidebar").classList.remove("open");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+const CS_ICONS = {
+  edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
+  del: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>`,
+  view: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
+};
+
+window.csActionBtn = function (type, tip, attrs = "") {
+  const cls = type === "del" ? "icon-btn danger" : "icon-btn";
+  return `<button class="${cls}" type="button" data-tip="${tip}" ${attrs}>${CS_ICONS[type] || ""}</button>`;
+};
 
 function showToast(msg) {
   const el = document.getElementById("toast");

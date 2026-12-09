@@ -95,11 +95,11 @@
   }
 
   function actionBtns(id, { followUp = false, view = false } = {}) {
-    return `<div style="display:flex;gap:5px;justify-content:flex-end;">
-      ${followUp ? `<button class="btn btn-sm" data-act="followup" data-id="${id}" title="Follow Up" style="padding:4px 8px;">&#9742;</button>` : ""}
-      ${view ? `<button class="btn btn-sm" data-act="view" data-id="${id}" title="View" style="padding:4px 8px;">&#9776;</button>` : ""}
-      <button class="btn btn-sm" data-act="edit" data-id="${id}" title="Edit" style="padding:4px 8px;">&#9998;</button>
-      <button class="btn btn-sm" data-act="del" data-id="${id}" title="Delete" style="padding:4px 8px;color:#ef4444;">&times;</button>
+    return `<div class="icon-actions">
+      ${followUp ? csActionBtn("phone", "Follow Up", `data-act="followup" data-id="${id}"`) : ""}
+      ${view ? csActionBtn("view", "View", `data-act="view" data-id="${id}"`) : ""}
+      ${csActionBtn("edit", "Edit", `data-act="edit" data-id="${id}"`)}
+      ${csActionBtn("del", "Delete", `data-act="del" data-id="${id}"`)}
     </div>`;
   }
 

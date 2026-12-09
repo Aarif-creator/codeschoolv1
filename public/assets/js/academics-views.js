@@ -68,9 +68,9 @@
   }
 
   function actBtns(id) {
-    return `<div style="display:flex;gap:5px;justify-content:flex-end;">
-      <button class="btn btn-sm" data-act="edit" data-id="${id}" title="Edit">&#9998;</button>
-      <button class="btn btn-sm" data-act="del" data-id="${id}" title="Delete" style="color:#ef4444;">&times;</button>
+    return `<div class="icon-actions">
+      ${csActionBtn("edit", "Edit", `data-act="edit" data-id="${id}"`)}
+      ${csActionBtn("del", "Delete", `data-act="del" data-id="${id}"`)}
     </div>`;
   }
 

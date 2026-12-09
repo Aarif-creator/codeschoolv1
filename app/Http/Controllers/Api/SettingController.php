@@ -13,11 +13,20 @@ class SettingController extends Controller
         'general', 'logos', 'loginBgs', 'theme', 'mobile', 'panel', 'fees',
         'idGen', 'attendance', 'gdrive', 'whatsapp', 'chat', 'maintenance',
         'misc', 'modules', 'notifications', 'sessions', 'whatsappMessaging',
+        'emailSetting', 'smsSetting',
     ];
 
-    public function index(): JsonResponse
+    private const PRIVATE_GROUPS = [
+        'emailSetting', 'smsSetting', 'whatsappMessaging',
+    ];
+
+    public function index(Request $request): JsonResponse
     {
-        $settings = Setting::all()->pluck('payload', 'group');
+        $query = Setting::query();
+        if (! $request->user()) {
+            $query->whereNotIn('group', self::PRIVATE_GROUPS);
+        }
+        $settings = $query->pluck('payload', 'group');
 
         return response()->json(['settings' => $settings]);
     }

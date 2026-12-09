@@ -376,6 +376,15 @@
           if (settings.whatsappMessaging.meta) Object.assign(systemSettingsState.whatsappConfig.meta, settings.whatsappMessaging.meta);
           if (settings.whatsappMessaging.twilio) Object.assign(systemSettingsState.whatsappConfig.twilio, settings.whatsappMessaging.twilio);
         }
+        if (settings.emailSetting && typeof settings.emailSetting === "object") {
+          Object.assign(systemSettingsState.emailConfig, settings.emailSetting);
+        }
+        if (settings.smsSetting && typeof settings.smsSetting === "object") {
+          const gws = settings.smsSetting.gateways || settings.smsSetting;
+          Object.keys(systemSettingsState.smsConfig).forEach((k) => {
+            if (gws[k] && typeof gws[k] === "object") Object.assign(systemSettingsState.smsConfig[k], gws[k]);
+          });
+        }
       }
       if (settings.modules && typeof MODULES_CATALOG !== "undefined") {
         ["system", "student", "parent"].forEach((tab) => {

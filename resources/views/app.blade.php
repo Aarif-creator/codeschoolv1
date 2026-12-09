@@ -255,6 +255,8 @@
         <div id="view-session-setting" hidden></div>
         <div id="view-notification-setting" hidden></div>
         <div id="view-whatsapp-messaging" hidden></div>
+        <div id="view-sms-setting" hidden></div>
+        <div id="view-email-setting" hidden></div>
         <div id="view-admin-profile" hidden></div>
         <div id="view-change-password" hidden></div>
         <div id="view-admission-enquiry" hidden></div>
@@ -302,6 +304,11 @@
         <div id="view-login-credentials-send" hidden></div>
         <div id="view-email-template" hidden></div>
         <div id="view-sms-template" hidden></div>
+        <div id="view-copy-old-lessons" hidden></div>
+        <div id="view-manage-lesson-plan" hidden></div>
+        <div id="view-manage-syllabus-status" hidden></div>
+        <div id="view-lesson" hidden></div>
+        <div id="view-topic" hidden></div>
       </main>
     </div>
   </div>
@@ -335,5 +342,6 @@
   <script src="assets/js/hr-views.js?v=1"></script>
   <script src="assets/js/examinations-views.js?v=4"></script>
   <script src="assets/js/communicate-views.js?v=1"></script>
+  <script src="assets/js/lesson-plan-views.js?v=1"></script>
 </body>
 </html>

@@ -68,11 +68,19 @@
   - **Automated Dispatch (`NotificationDispatcher.php`):** Hooked `student_admission`, `fee_submission`, and `student_present/absent_attendance` to log auto-dispatches and send WhatsApp templates via **Meta Graph API `v27.0`** or **Twilio**.
   - **UI Polish (`app.css`):** Brand-colored `.icon-btn` background with bolder SVG stroke (`2.35`).
 
-## Doing Next (Step 15+)
-1. **Email Setting & SMS Setting:** Build `Email Setting` (SMTP/Sendmail) & `SMS Setting` (Twilio, MSG91, Clickatell, Custom HTTP) and wire real Email/SMS transport into `NotificationDispatcher` & `CommunicateController`.
-2. **Examinations parity & RBAC:** Combine linked-exam weightages in `Exam Result`, expose `credit_hours` in `Exam Subjects` for GPA exams, and enforce per-role `roles.perms` checks on API routes.
-3. **Next Admin Modules & Oman Pay:** Build **Homework**, **Lesson Plan**, and wire **Oman Pay** into `Collect Fees` once user provides the Oman Pay GitHub code.
-4. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
+- **Step 15 (Done):** **Email Setting & SMS Setting + Transport Wiring:**
+  - Built `Email Setting` (`SendMail`, `SMTP`, `AWS SES`) and 12-gateway `SMS Setting` (`Clickatell`, `Twilio`, `MSG91`, `Text Local`, `SMS Country`, `Bulk SMS`, `Mobi Reach`, `Nexmo`, `AfricasTalking`, `SMS Egypt`, `SMS Gateway Hub`, `Custom SMS Gateway`) in `system-settings-views.js`.
+  - Added `emailSetting` & `smsSetting` to `SettingController::ALLOWED_GROUPS` and hid private gateway/SMTP credentials from unauthenticated `GET /api/settings` responses.
+  - Wired real Email (Laravel Mailer) and SMS (`Http`) dispatch into `NotificationDispatcher` & `CommunicateController` (`EmailSmsSettingTest` passing).
+- **Step 16 (Done):** **Lesson Plan Full-Stack (All 5 Screens) + Global Brand Icon Buttons:**
+  - Migrated `lessons`, `lesson_topics`, `lesson_syllabi`; built `LessonPlanController` (`/api/lesson-plan/*`) and `public/assets/js/lesson-plan-views.js` (`Copy Old Lessons`, `Manage Lesson Plan` weekly grid + view/comments/edit modals, `Manage Syllabus Status` with `.switch` toggle bar, `Lesson`, `Topic`) (`LessonPlanApiTest` passing).
+  - Added `window.csActionBtn()` in `app.js` and updated `front-office-views.js`, `academics-views.js`, `finance-views.js`, `hr-views.js`, and `fees-views.js` to use brand-colored `.icon-btn` SVG action buttons.
+
+## Doing Next (Step 17+)
+1. **Examinations parity & RBAC:** Combine linked-exam weightages in `Exam Result`, expose `credit_hours` in `Exam Subjects` for GPA exams, and enforce per-role `roles.perms` checks on API routes.
+2. **Next Admin Modules & Oman Pay:** Build **Homework**, **Annual Calendar**, **Download Center**, **Library**, **Inventory**, etc., and wire **Oman Pay** into `Collect Fees` once user provides the Oman Pay GitHub code.
+3. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
+4. **Release Packaging & `/install` Web Wizard (Final Pre-Release Step):** Extract-and-visit `domain.com/install` wizard checking PHP version & required extensions, DB host/name/user/pass setup (`.env` + migrations/seed), Admin account creation, purchase-code verification, and a package/update step (plus bundling `vendor/` / `aws/aws-sdk-php` for shared-hosting ZIP).
 
 ## Notes to Remember in Next Chat
 - **At the start of every session, explicitly tell the user: "Using Ponytail (ultra)."**

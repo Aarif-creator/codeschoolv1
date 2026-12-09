@@ -210,10 +210,10 @@ function renderFinanceHeadView(kind) {
                   <tr>
                     <td><strong>${finEsc(h.name)}</strong></td>
                     <td>${finEsc(h.desc) || "—"}</td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" type="button" data-fh-edit="${h.id}" title="Edit">&#9998;</button>
-                      <button class="btn btn-sm" type="button" data-fh-del="${h.id}" title="Delete">&times;</button>
-                    </td>
+                    <td><div class="icon-actions">
+                      ${csActionBtn("edit", "Edit", `data-fh-edit="${h.id}"`)}
+                      ${csActionBtn("del", "Delete", `data-fh-del="${h.id}"`)}
+                    </div></td>
                   </tr>`
                         )
                         .join("")
@@ -415,10 +415,10 @@ function renderFinanceEntryView(kind) {
                     <td>${finFmtDate(x.date)}</td>
                     <td><span class="badge">${finEsc(headName(x.headId))}</span></td>
                     <td class="num" style="text-align:right"><strong>${finFmtMoney(x.amount)}</strong></td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <button class="btn btn-sm" type="button" data-fe-edit="${x.id}" title="Edit">&#9998;</button>
-                      <button class="btn btn-sm" type="button" data-fe-del="${x.id}" title="Delete">&times;</button>
-                    </td>
+                    <td><div class="icon-actions">
+                      ${csActionBtn("edit", "Edit", `data-fe-edit="${x.id}"`)}
+                      ${csActionBtn("del", "Delete", `data-fe-del="${x.id}"`)}
+                    </div></td>
                   </tr>`
                         )
                         .join("")

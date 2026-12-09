@@ -490,6 +490,37 @@ const systemSettingsState = {
     meta: { accessToken: "", phone: "", language: "en", status: "Enabled" },
     twilio: { sid: "", token: "", phone: "", status: "Disabled" },
   },
+
+  emailConfig: {
+    email_type: "smtp",
+    smtp_email: "",
+    smtp_username: "",
+    smtp_password: "",
+    smtp_server: "",
+    smtp_port: "587",
+    ssl_tls: "tls",
+    smtp_auth: "true",
+    aws_email: "",
+    access_key: "",
+    secret_access_key: "",
+    region: "",
+  },
+
+  smsTab: "clickatell",
+  smsConfig: {
+    clickatell: { username: "", password: "", api_key: "", status: "Disabled" },
+    twilio: { account_sid: "", auth_token: "", phone: "", status: "Disabled" },
+    msg_nineone: { authkey: "", senderid: "", status: "Disabled" },
+    text_local: { username: "", password: "", senderid: "", status: "Disabled" },
+    smscountry: { username: "", password: "", senderid: "", authkey: "", authtoken: "", status: "Disabled" },
+    bulk_sms: { username: "", password: "", status: "Disabled" },
+    mobireach: { authkey: "", senderid: "", route_id: "", status: "Disabled" },
+    nexmo: { api_key: "", api_secret: "", from: "", status: "Disabled" },
+    africastalking: { username: "", api_key: "", short_code: "", status: "Disabled" },
+    smseg: { username: "", password: "", senderid: "", sms_type: "sms", status: "Disabled" },
+    smsgatewayhub: { authkey: "", senderid: "", entity_id: "", status: "Disabled" },
+    custom: { name: "", url: "", status: "Disabled" },
+  },
 };
 
 function ssEsc(v) {
@@ -584,29 +615,27 @@ function renderSessionSettingView() {
                 </tr>
               </thead>
               <tbody>
-                ${
-                  rows.length
-                    ? rows
-                        .map(
-                          (s) => `
+                ${rows.length
+        ? rows
+          .map(
+            (s) => `
                   <tr>
                     <td><strong>${ssEsc(s.name)}</strong></td>
                     <td>
-                      ${
-                        s.active
-                          ? `<span class="badge b-paid">Active</span>`
-                          : `<button class="btn btn-sm" type="button" data-ss-activate="${s.id}">Set Active</button>`
-                      }
+                      ${s.active
+                ? `<span class="badge b-paid">Active</span>`
+                : `<button class="btn btn-sm" type="button" data-ss-activate="${s.id}">Set Active</button>`
+              }
                     </td>
                     <td style="text-align:right;white-space:nowrap;">
                       <button class="icon-btn" type="button" data-ss-edit="${s.id}" title="Edit">${SS_EDIT_SVG}</button>
                       <button class="icon-btn" type="button" data-ss-del="${s.id}" title="Delete">${SS_DEL_SVG}</button>
                     </td>
                   </tr>`
-                        )
-                        .join("")
-                    : `<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:24px;">No matching sessions</td></tr>`
-                }
+          )
+          .join("")
+        : `<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:24px;">No matching sessions</td></tr>`
+      }
               </tbody>
             </table>
           </div>
@@ -736,13 +765,12 @@ function renderNotificationSettingView() {
               </tr>
             </thead>
             <tbody>
-              ${
-                rows.length
-                  ? rows
-                      .map((r) => {
-                        const dd = r.displayDest || { email: true, sms: true, app: true, whatsapp: true };
-                        const dr = r.displayRec || { student: true, guardian: true, staff: true };
-                        return `
+              ${rows.length
+        ? rows
+          .map((r) => {
+            const dd = r.displayDest || { email: true, sms: true, app: true, whatsapp: true };
+            const dr = r.displayRec || { student: true, guardian: true, staff: true };
+            return `
                 <tr>
                   <td><strong>${ssEsc(r.event)}</strong></td>
                   <td style="white-space:nowrap;">
@@ -770,10 +798,10 @@ function renderNotificationSettingView() {
                     </div>
                   </td>
                 </tr>`;
-                      })
-                      .join("")
-                  : `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:24px;">No matching events</td></tr>`
-              }
+          })
+          .join("")
+        : `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:24px;">No matching events</td></tr>`
+      }
             </tbody>
           </table>
         </div>
@@ -783,9 +811,8 @@ function renderNotificationSettingView() {
         </div>
       </div>
 
-      ${
-        modalRow
-          ? `<div class="mega-overlay open" id="nsTplModal" role="dialog" aria-modal="true">
+      ${modalRow
+        ? `<div class="mega-overlay open" id="nsTplModal" role="dialog" aria-modal="true">
               <div class="mega-card" style="max-width:620px;padding:0;overflow:hidden;">
                 <div style="background:var(--brand);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">
                   <strong>Template</strong>
@@ -819,12 +846,11 @@ function renderNotificationSettingView() {
                 </div>
               </div>
             </div>`
-          : ""
+        : ""
       }
 
-      ${
-        previewRow
-          ? `<div class="mega-overlay open" id="nsViewModal" role="dialog" aria-modal="true">
+      ${previewRow
+        ? `<div class="mega-overlay open" id="nsViewModal" role="dialog" aria-modal="true">
               <div class="mega-card" style="max-width:560px;padding:0;overflow:hidden;">
                 <div style="background:var(--brand);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;">
                   <strong>Template Details</strong>
@@ -847,7 +873,7 @@ function renderNotificationSettingView() {
                 </div>
               </div>
             </div>`
-          : ""
+        : ""
       }
     `;
 
@@ -951,9 +977,8 @@ function renderWhatsappMessagingView() {
         </div>
         <div class="panel-body">
           <div style="display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:start;">
-            ${
-              tab === "meta"
-                ? `<div style="display:grid;gap:14px;">
+            ${tab === "meta"
+        ? `<div style="display:grid;gap:14px;">
                     <div>
                       <label class="field-label" for="waMetaToken">Access Token <span class="req">*</span></label>
                       <input class="field-input" id="waMetaToken" type="password" value="${ssEsc(cfg.meta.accessToken)}" placeholder="Enter Meta Access Token" />
@@ -979,7 +1004,7 @@ function renderWhatsappMessagingView() {
                     <div style="font-size:26px;font-weight:800;color:#0866ff;margin-bottom:8px;">Meta</div>
                     <a href="https://business.facebook.com/" target="_blank" rel="noopener" style="font-size:13px;color:var(--brand);">https://business.facebook.com/</a>
                   </div>`
-                : `<div style="display:grid;gap:14px;">
+        : `<div style="display:grid;gap:14px;">
                     <div>
                       <label class="field-label" for="waTwSid">Twilio Account SID <span class="req">*</span></label>
                       <input class="field-input" id="waTwSid" value="${ssEsc(cfg.twilio.sid)}" placeholder="Enter Twilio Account SID" />
@@ -1005,7 +1030,7 @@ function renderWhatsappMessagingView() {
                     <div style="font-size:26px;font-weight:800;color:#f22f46;margin-bottom:8px;">twilio</div>
                     <a href="https://console.twilio.com/" target="_blank" rel="noopener" style="font-size:13px;color:var(--brand);">https://console.twilio.com/</a>
                   </div>`
-            }
+      }
           </div>
         </div>
       </div>
@@ -1040,8 +1065,376 @@ function renderWhatsappMessagingView() {
   draw();
 }
 
+const SS_SMS_GATEWAYS = [
+  {
+    key: "clickatell",
+    tab: "Clickatell Sms Gateway",
+    brand: "Clickatell",
+    color: "#0ea5e9",
+    url: "https://www.clickatell.com",
+    fields: [
+      { key: "username", label: "Clickatell Username", req: true },
+      { key: "password", label: "Clickatell Password", type: "password", req: true },
+      { key: "api_key", label: "API Key", req: true },
+    ],
+  },
+  {
+    key: "twilio",
+    tab: "Twilio SMS Gateway",
+    brand: "twilio",
+    color: "#f22f46",
+    url: "https://www.twilio.com",
+    fields: [
+      { key: "account_sid", label: "Twilio Account SID", req: true },
+      { key: "auth_token", label: "Authentication Token", type: "password", req: true },
+      { key: "phone", label: "Registered Phone Number", req: true },
+    ],
+  },
+  {
+    key: "msg_nineone",
+    tab: "MSG91",
+    brand: "MSG91",
+    color: "#16a34a",
+    url: "https://msg91.com",
+    fields: [
+      { key: "authkey", label: "Auth Key", type: "password", req: true },
+      { key: "senderid", label: "Sender ID", req: true },
+    ],
+  },
+  {
+    key: "text_local",
+    tab: "Text Local",
+    brand: "TextLocal",
+    color: "#2563eb",
+    url: "https://www.textlocal.in",
+    fields: [
+      { key: "username", label: "Username", req: true },
+      { key: "password", label: "Password / API Hash", type: "password", req: true },
+      { key: "senderid", label: "Sender ID", req: true },
+    ],
+  },
+  {
+    key: "smscountry",
+    tab: "SMS Country",
+    brand: "SMSCountry",
+    color: "#ea580c",
+    url: "https://www.smscountry.com",
+    fields: [
+      { key: "username", label: "Username", req: true },
+      { key: "password", label: "Password", type: "password", req: true },
+      { key: "senderid", label: "Sender ID", req: true },
+      { key: "authkey", label: "Auth Key", req: true },
+      { key: "authtoken", label: "Authentication Token", type: "password", req: true },
+    ],
+  },
+  {
+    key: "bulk_sms",
+    tab: "Bulk SMS",
+    brand: "BulkSMS",
+    color: "#0284c7",
+    url: "https://www.bulksms.com",
+    fields: [
+      { key: "username", label: "Username", req: true },
+      { key: "password", label: "Password", type: "password", req: true },
+    ],
+  },
+  {
+    key: "mobireach",
+    tab: "Mobi Reach",
+    brand: "MobiReach",
+    color: "#7c3aed",
+    url: "https://www.mobireach.com",
+    fields: [
+      { key: "authkey", label: "Auth Key", type: "password", req: true },
+      { key: "senderid", label: "Sender ID", req: true },
+      { key: "route_id", label: "Route ID", req: true },
+    ],
+  },
+  {
+    key: "nexmo",
+    tab: "Nexmo",
+    brand: "Vonage / Nexmo",
+    color: "#111827",
+    url: "https://www.vonage.com",
+    fields: [
+      { key: "api_key", label: "Nexmo API Key", req: true },
+      { key: "api_secret", label: "Nexmo API Secret", type: "password", req: true },
+      { key: "from", label: "Registered From Number", req: true },
+    ],
+  },
+  {
+    key: "africastalking",
+    tab: "AfricasTalking",
+    brand: "Africa's Talking",
+    color: "#f59e0b",
+    url: "https://africastalking.com",
+    fields: [
+      { key: "username", label: "Username", req: true },
+      { key: "api_key", label: "API Key", type: "password", req: true },
+      { key: "short_code", label: "Short Code", req: false },
+    ],
+  },
+  {
+    key: "smseg",
+    tab: "SMS Egypt",
+    brand: "SMS Egypt",
+    color: "#dc2626",
+    url: "https://smssmartegypt.com",
+    fields: [
+      { key: "username", label: "Username", req: true },
+      { key: "password", label: "Password", type: "password", req: true },
+      { key: "senderid", label: "Sender ID", req: true },
+      { key: "sms_type", label: "Type", options: ["sms", "otp"], req: true },
+    ],
+  },
+  {
+    key: "smsgatewayhub",
+    tab: "SMS Gateway Hub",
+    brand: "SMSGatewayHub",
+    color: "#059669",
+    url: "https://www.smsgatewayhub.com",
+    fields: [
+      { key: "authkey", label: "Auth Key", type: "password", req: true },
+      { key: "senderid", label: "Sender ID", req: true },
+      { key: "entity_id", label: "Entity ID", req: true },
+    ],
+  },
+  {
+    key: "custom",
+    tab: "Custom SMS Gateway",
+    brand: "Custom HTTP",
+    color: "#6366f1",
+    url: "",
+    fields: [
+      { key: "name", label: "Gateway Name", req: true },
+      { key: "url", label: "Webhook / API Endpoint URL", req: false },
+    ],
+  },
+];
+
+function renderSmsSettingView() {
+  const root = document.getElementById("view-sms-setting");
+  if (!root) return;
+
+  const draw = () => {
+    const tab = systemSettingsState.smsTab;
+    const gw = SS_SMS_GATEWAYS.find((g) => g.key === tab) || SS_SMS_GATEWAYS[0];
+    const row = systemSettingsState.smsConfig[gw.key];
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">SMS Setting</h1>
+          <p class="page-sub">System Setting &rarr; Configure active SMS gateway (enabling one disables others).</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;">
+          ${SS_SMS_GATEWAYS.map((g) => {
+            const isOn = systemSettingsState.smsConfig[g.key]?.status === "Enabled";
+            return `<button class="btn ${tab === g.key ? "btn-primary" : ""}" type="button" data-sms-tab="${g.key}">${ssEsc(g.tab)}${isOn ? " &#10003;" : ""}</button>`;
+          }).join("")}
+        </div>
+        <div class="panel-body">
+          <div style="display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:start;">
+            <div style="display:grid;gap:14px;">
+              ${gw.fields.map((f) => {
+                const val = row[f.key] ?? "";
+                if (f.options) {
+                  return `<div>
+                    <label class="field-label" for="sms_${f.key}">${ssEsc(f.label)} ${f.req ? '<span class="req">*</span>' : ""}</label>
+                    <select class="field-input" id="sms_${f.key}">
+                      ${f.options.map((o) => `<option value="${ssEsc(o)}" ${val === o ? "selected" : ""}>${ssEsc(o)}</option>`).join("")}
+                    </select>
+                  </div>`;
+                }
+                return `<div>
+                  <label class="field-label" for="sms_${f.key}">${ssEsc(f.label)} ${f.req ? '<span class="req">*</span>' : ""}</label>
+                  <input class="field-input" id="sms_${f.key}" type="${f.type || "text"}" value="${ssEsc(val)}" />
+                </div>`;
+              }).join("")}
+              <div>
+                <label class="field-label" for="sms_status">Status <span class="req">*</span></label>
+                <select class="field-input" id="sms_status">
+                  <option value="Enabled" ${row.status === "Enabled" ? "selected" : ""}>Enabled</option>
+                  <option value="Disabled" ${row.status !== "Enabled" ? "selected" : ""}>Disabled</option>
+                </select>
+              </div>
+              <div><button class="btn btn-primary" id="smsSaveBtn" type="button">Save</button></div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center;background:var(--surface-2);">
+              <div style="font-size:22px;font-weight:800;color:${gw.color};margin-bottom:8px;">${ssEsc(gw.brand)}</div>
+              ${gw.url ? `<a href="${ssEsc(gw.url)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--brand);">${ssEsc(gw.url)}</a>` : `<div style="font-size:12px;color:var(--muted);">POST JSON { to, message, gateway }</div>`}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    root.querySelectorAll("[data-sms-tab]").forEach((b) =>
+      b.addEventListener("click", () => {
+        systemSettingsState.smsTab = b.dataset.smsTab;
+        draw();
+      })
+    );
+
+    document.getElementById("smsSaveBtn").addEventListener("click", async () => {
+      for (const f of gw.fields) {
+        const val = document.getElementById(`sms_${f.key}`).value.trim();
+        if (f.req && !val) {
+          showToast(`${f.label} is required`);
+          return;
+        }
+        row[f.key] = val;
+      }
+      row.status = document.getElementById("sms_status").value;
+      if (row.status === "Enabled") {
+        Object.keys(systemSettingsState.smsConfig).forEach((k) => {
+          if (k !== gw.key) systemSettingsState.smsConfig[k].status = "Disabled";
+        });
+      }
+      await ssPersistGroup("smsSetting", { gateways: systemSettingsState.smsConfig });
+      showToast(`${gw.tab} settings saved`);
+      draw();
+    });
+  };
+
+  draw();
+}
+
+function renderEmailSettingView() {
+  const root = document.getElementById("view-email-setting");
+  if (!root) return;
+
+  const draw = () => {
+    const cfg = systemSettingsState.emailConfig;
+    const type = cfg.email_type || "smtp";
+
+    root.innerHTML = `
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Email Setting</h1>
+          <p class="page-sub">System Setting &rarr; Configure SendMail, SMTP, or AWS SES for outbound emails.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-body" style="max-width:760px;">
+          <div style="display:grid;gap:14px;">
+            <div>
+              <label class="field-label" for="emType">Email Engine <span class="req">*</span></label>
+              <select class="field-input" id="emType">
+                <option value="sendmail" ${type === "sendmail" ? "selected" : ""}>SendMail</option>
+                <option value="smtp" ${type === "smtp" ? "selected" : ""}>SMTP</option>
+                <option value="aws_ses" ${type === "aws_ses" ? "selected" : ""}>AWS SES</option>
+              </select>
+            </div>
+
+            ${type === "smtp" ? `
+              <div>
+                <label class="field-label" for="emSmtpEmail">Email</label>
+                <input class="field-input" id="emSmtpEmail" type="email" value="${ssEsc(cfg.smtp_email)}" placeholder="noreply@school.edu" />
+              </div>
+              <div>
+                <label class="field-label" for="emSmtpUser">SMTP Username</label>
+                <input class="field-input" id="emSmtpUser" value="${ssEsc(cfg.smtp_username)}" />
+              </div>
+              <div>
+                <label class="field-label" for="emSmtpPass">SMTP Password</label>
+                <input class="field-input" id="emSmtpPass" type="password" value="${ssEsc(cfg.smtp_password)}" />
+              </div>
+              <div>
+                <label class="field-label" for="emSmtpServer">SMTP Server <span class="req">*</span></label>
+                <input class="field-input" id="emSmtpServer" value="${ssEsc(cfg.smtp_server)}" placeholder="smtp-relay.brevo.com" />
+              </div>
+              <div>
+                <label class="field-label" for="emSmtpPort">SMTP Port</label>
+                <input class="field-input" id="emSmtpPort" value="${ssEsc(cfg.smtp_port)}" placeholder="587" />
+              </div>
+              <div>
+                <label class="field-label" for="emSmtpSec">SMTP Security</label>
+                <select class="field-input" id="emSmtpSec">
+                  <option value="" ${!cfg.ssl_tls ? "selected" : ""}>None</option>
+                  <option value="ssl" ${cfg.ssl_tls === "ssl" ? "selected" : ""}>SSL</option>
+                  <option value="tls" ${cfg.ssl_tls === "tls" ? "selected" : ""}>TLS</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="emSmtpAuth">SMTP Auth</label>
+                <select class="field-input" id="emSmtpAuth">
+                  <option value="true" ${cfg.smtp_auth !== "false" ? "selected" : ""}>ON</option>
+                  <option value="false" ${cfg.smtp_auth === "false" ? "selected" : ""}>OFF</option>
+                </select>
+              </div>
+            ` : ""}
+
+            ${type === "aws_ses" ? `
+              <div>
+                <label class="field-label" for="emAwsEmail">Email <span class="req">*</span></label>
+                <input class="field-input" id="emAwsEmail" type="email" value="${ssEsc(cfg.aws_email)}" />
+              </div>
+              <div>
+                <label class="field-label" for="emAwsKey">Access Key ID <span class="req">*</span></label>
+                <input class="field-input" id="emAwsKey" value="${ssEsc(cfg.access_key)}" />
+              </div>
+              <div>
+                <label class="field-label" for="emAwsSecret">Secret Access Key <span class="req">*</span></label>
+                <input class="field-input" id="emAwsSecret" type="password" value="${ssEsc(cfg.secret_access_key)}" />
+              </div>
+              <div>
+                <label class="field-label" for="emAwsRegion">Region <span class="req">*</span></label>
+                <input class="field-input" id="emAwsRegion" value="${ssEsc(cfg.region)}" placeholder="us-east-1" />
+              </div>
+            ` : ""}
+
+            <div><button class="btn btn-primary" id="emSaveBtn" type="button">Save</button></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("emType").addEventListener("change", (e) => {
+      cfg.email_type = e.target.value;
+      draw();
+    });
+
+    document.getElementById("emSaveBtn").addEventListener("click", async () => {
+      cfg.email_type = document.getElementById("emType").value;
+      if (cfg.email_type === "smtp") {
+        cfg.smtp_email = document.getElementById("emSmtpEmail").value.trim();
+        cfg.smtp_username = document.getElementById("emSmtpUser").value.trim();
+        cfg.smtp_password = document.getElementById("emSmtpPass").value;
+        cfg.smtp_server = document.getElementById("emSmtpServer").value.trim();
+        cfg.smtp_port = document.getElementById("emSmtpPort").value.trim() || "587";
+        cfg.ssl_tls = document.getElementById("emSmtpSec").value;
+        cfg.smtp_auth = document.getElementById("emSmtpAuth").value;
+        if (!cfg.smtp_server) {
+          showToast("SMTP Server is required");
+          return;
+        }
+      } else if (cfg.email_type === "aws_ses") {
+        cfg.aws_email = document.getElementById("emAwsEmail").value.trim();
+        cfg.access_key = document.getElementById("emAwsKey").value.trim();
+        cfg.secret_access_key = document.getElementById("emAwsSecret").value;
+        cfg.region = document.getElementById("emAwsRegion").value.trim();
+        if (!cfg.aws_email || !cfg.access_key || !cfg.secret_access_key || !cfg.region) {
+          showToast("All AWS SES fields are required");
+          return;
+        }
+      }
+      await ssPersistGroup("emailSetting", cfg);
+      showToast("Email settings saved");
+    });
+  };
+
+  draw();
+}
+
 window.renderSystemSettingsView = function (viewName) {
   if (viewName === "session-setting") return renderSessionSettingView();
   if (viewName === "notification-setting") return renderNotificationSettingView();
   if (viewName === "whatsapp-messaging") return renderWhatsappMessagingView();
+  if (viewName === "sms-setting") return renderSmsSettingView();
+  if (viewName === "email-setting") return renderEmailSettingView();
 };
