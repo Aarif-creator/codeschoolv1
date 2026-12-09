@@ -1,4 +1,4 @@
-// Student Information Views (EduDash craft + Smart School fields, Phase 1 mock state)
+// Student Information Views
 
 const STU_ICONS = {
   eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,

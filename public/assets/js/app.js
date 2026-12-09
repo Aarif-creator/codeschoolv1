@@ -5,7 +5,7 @@ const SCHOOL_CONFIG = {
   adminRole: "Super Admin",
 };
 
-// Full Smart School Admin Sidebar Menu (all modules)
+// Full Admin Sidebar Menu (all modules)
 const ADMIN_MENU = [
   {
     title: "Dashboard",
@@ -128,7 +128,15 @@ const ADMIN_MENU = [
       { label: "Sections", view: "sections" },
     ],
   },
-  { title: "Annual Calendar", icon: "cal", items: ["Annual Calendar", "Holiday Type"] },
+  {
+    title: "Annual Calendar",
+    icon: "cal",
+    items: [
+      { label: "Annual Calendar", view: "annual-calendar" },
+      { label: "Holiday Type", view: "holiday-type" },
+      { label: "Calendar & To Do List", view: "calendar-todo" },
+    ],
+  },
   {
     title: "Lesson Plan",
     icon: "list",
@@ -170,8 +178,24 @@ const ADMIN_MENU = [
       { label: "SMS Template", view: "sms-template" },
     ],
   },
-  { title: "Download Center", icon: "dl", items: ["Upload/Share Content", "Content Share List", "Video Tutorial", "Content Type"] },
-  { title: "Homework", icon: "edit", items: ["Add Homework", "Daily Assignment"] },
+  {
+    title: "Download Center",
+    icon: "dl",
+    items: [
+      { label: "Upload/Share Content", view: "upload-content" },
+      { label: "Content Share List", view: "content-share-list" },
+      { label: "Video Tutorial", view: "video-tutorial" },
+      { label: "Content Type", view: "content-type" },
+    ],
+  },
+  {
+    title: "Homework",
+    icon: "edit",
+    items: [
+      { label: "Add Homework", view: "add-homework" },
+      { label: "Daily Assignment", view: "daily-assignment" },
+    ],
+  },
   { title: "Library", icon: "book", items: ["Book List", "Issue - Return", "Add Student", "Add Staff Member"] },
   { title: "Inventory", icon: "box", items: ["Issue Item", "Add Item Stock", "Add Item", "Item Category", "Item Store", "Item Supplier"] },
   { title: "Student CV", icon: "id", items: ["Build CV", "Download CV"] },
@@ -365,26 +389,49 @@ function renderSidebar() {
   }).join("");
 }
 
+function ensureChartTooltip() {
+  let tip = document.getElementById("csChartTip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "csChartTip";
+    tip.style.cssText = "position:fixed;z-index:9999;pointer-events:none;display:none;padding:7px 11px;border-radius:8px;background:#0f172a;color:#f8fafc;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(15,23,42,.25);white-space:nowrap;border:1px solid rgba(255,255,255,.12);";
+    document.body.appendChild(tip);
+    document.addEventListener("mousemove", (e) => {
+      const el = e.target?.closest?.("[data-chart-tip]");
+      if (!el) { tip.style.display = "none"; return; }
+      tip.textContent = el.dataset.chartTip;
+      tip.style.display = "block";
+      tip.style.left = `${Math.min(window.innerWidth - tip.offsetWidth - 12, e.clientX + 12)}px`;
+      tip.style.top = `${Math.max(12, e.clientY - tip.offsetHeight - 10)}px`;
+    });
+  }
+}
+
 function renderBarSvg(points) {
-  const w = 640, h = 210, padL = 42, padB = 28, padT = 14;
+  ensureChartTooltip();
+  const w = 640, h = 210, padL = 46, padB = 28, padT = 14;
   const plotH = h - padB - padT;
-  const maxV = 60;
-  const step = (w - padL - 20) / points.length;
+  const rawMax = Math.max(10, ...points.flatMap((p) => [Number(p.fee || 0), Number(p.exp || 0)]));
+  const maxV = Math.ceil(rawMax / 10) * 10;
+  const step = (w - padL - 20) / Math.max(1, points.length);
 
   let grid = "";
-  [0, 15, 30, 45, 60].forEach((val) => {
-    const y = padT + plotH - (val / maxV) * plotH;
+  [0, 0.25, 0.5, 0.75, 1].forEach((ratio) => {
+    const val = Math.round(maxV * ratio);
+    const y = padT + plotH - ratio * plotH;
     grid += `<line x1="${padL}" y1="${y}" x2="${w - 10}" y2="${y}" stroke="var(--border)" stroke-dasharray="4 4"/>`;
     grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink-muted)">$${val}k</text>`;
   });
 
   let bars = "";
   points.forEach((p, i) => {
+    const fee = Number(p.fee || 0);
+    const exp = Number(p.exp || 0);
     const x = padL + i * step + step * 0.22;
-    const fh = (p.fee / maxV) * plotH;
-    const eh = (p.exp / maxV) * plotH;
-    bars += `<rect x="${x}" y="${padT + plotH - fh}" width="18" height="${fh}" rx="4" fill="var(--brand)"><title>${p.m} Fee: $${p.fee}k</title></rect>`;
-    bars += `<rect x="${x + 22}" y="${padT + plotH - eh}" width="18" height="${eh}" rx="4" fill="var(--orange)"><title>${p.m} Expense: $${p.exp}k</title></rect>`;
+    const fh = Math.max(2, (fee / maxV) * plotH);
+    const eh = Math.max(2, (exp / maxV) * plotH);
+    bars += `<rect x="${x}" y="${padT + plotH - fh}" width="18" height="${fh}" rx="4" fill="var(--brand)" style="cursor:pointer" data-chart-tip="${p.m} • Fees Collected: $${fee.toFixed(1)}k"/>`;
+    bars += `<rect x="${x + 22}" y="${padT + plotH - eh}" width="18" height="${eh}" rx="4" fill="var(--orange)" style="cursor:pointer" data-chart-tip="${p.m} • Expense: $${exp.toFixed(1)}k"/>`;
     bars += `<text x="${x + 20}" y="${h - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink-muted)">${p.m}</text>`;
   });
 
@@ -392,26 +439,34 @@ function renderBarSvg(points) {
 }
 
 function renderAreaSvg(points) {
-  const w = 640, h = 195, padL = 42, padB = 26, padT = 14;
-  const plotW = w - padL - 20, plotH = h - padB - padT, maxV = 60;
-  const step = plotW / (points.length - 1);
+  ensureChartTooltip();
+  const w = 640, h = 195, padL = 46, padB = 26, padT = 14;
+  const plotW = w - padL - 20, plotH = h - padB - padT;
+  const rawMax = Math.max(10, ...points.map((p) => Number(p.fee || 0)));
+  const maxV = Math.ceil(rawMax / 10) * 10;
+  const step = plotW / Math.max(1, points.length - 1);
 
   let grid = "";
-  [0, 20, 40, 60].forEach((val) => {
-    const y = padT + plotH - (val / maxV) * plotH;
+  [0, 0.33, 0.66, 1].forEach((ratio) => {
+    const val = Math.round(maxV * ratio);
+    const y = padT + plotH - ratio * plotH;
     grid += `<line x1="${padL}" y1="${y}" x2="${w - 10}" y2="${y}" stroke="var(--border)" stroke-dasharray="4 4"/>`;
     grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink-muted)">$${val}k</text>`;
   });
 
   const coords = points.map((p, i) => ({
     x: padL + i * step,
-    y: padT + plotH - (p.fee / maxV) * plotH,
+    y: padT + plotH - (Number(p.fee || 0) / maxV) * plotH,
     m: p.m,
+    fee: Number(p.fee || 0),
   }));
 
   const line = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x} ${c.y}`).join(" ");
   const area = `${line} L ${coords[coords.length - 1].x} ${padT + plotH} L ${coords[0].x} ${padT + plotH} Z`;
-  const dots = coords.map((c) => `<circle cx="${c.x}" cy="${c.y}" r="4.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/><text x="${c.x}" y="${h - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink-muted)">${c.m}</text>`).join("");
+  const dots = coords.map((c) => `
+    <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/>
+    <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent" style="cursor:pointer" data-chart-tip="${c.m} • Session Fee Trend: $${c.fee.toFixed(1)}k"/>
+    <text x="${c.x}" y="${h - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink-muted)">${c.m}</text>`).join("");
 
   return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="195">
     <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d9488" stop-opacity="0.28"/><stop offset="100%" stop-color="#0d9488" stop-opacity="0.01"/></linearGradient></defs>
@@ -420,18 +475,23 @@ function renderAreaSvg(points) {
 }
 
 function renderDonut(containerId, legendId, slices, totalLabel) {
-  const total = slices.reduce((s, x) => s + x.val, 0);
+  ensureChartTooltip();
+  const total = slices.reduce((s, x) => s + Number(x.val || 0), 0);
   const r = 54, cx = 70, cy = 70, circ = 2 * Math.PI * r;
   let offset = 0;
 
-  const circles = slices
-    .map((s) => {
-      const len = (s.val / total) * circ;
-      const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"><title>${s.label}: $${s.val.toLocaleString()}</title></circle>`;
-      offset += len;
-      return el;
-    })
-    .join("");
+  const circles = total > 0
+    ? slices
+        .map((s) => {
+          const val = Number(s.val || 0);
+          const len = (val / total) * circ;
+          const pct = ((val / total) * 100).toFixed(1);
+          const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer" data-chart-tip="${s.label}: $${val.toLocaleString()} (${pct}%)"/>`;
+          offset += len;
+          return el;
+        })
+        .join("")
+    : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="18" data-chart-tip="No ${totalLabel.toLowerCase()} data yet"/>`;
 
   document.getElementById(containerId).innerHTML = `
     <svg width="140" height="140" viewBox="0 0 140 140" style="flex-shrink:0">
@@ -526,15 +586,58 @@ function renderLedger() {
   );
 }
 
-function renderCalendar() {
+function renderCalendar(holidays = [], events = []) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const lbl = document.getElementById("miniCalMonthLabel");
+  if (lbl) lbl.textContent = now.toLocaleString("en-US", { month: "long", year: "numeric" });
+
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevMonthDays = new Date(year, month, 0).getDate();
+  const pad = (n) => String(n).padStart(2, "0");
+
+  const eventDays = new Set();
+  const upcoming = [];
+  holidays.forEach((h) => {
+    const f = String(h.from_date || "").slice(0, 10);
+    const t = String(h.to_date || "").slice(0, 10);
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${year}-${pad(month + 1)}-${pad(d)}`;
+      if (ds >= f && ds <= t) eventDays.add(d);
+    }
+    upcoming.push({ date: f, title: h.description });
+  });
+  events.forEach((ev) => {
+    const s = String(ev.start_at || "").slice(0, 10);
+    const e = String(ev.end_at || "").slice(0, 10);
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${year}-${pad(month + 1)}-${pad(d)}`;
+      if (ds >= s && ds <= e) eventDays.add(d);
+    }
+    upcoming.push({ date: s, title: ev.title });
+  });
+
   const days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
   let html = days.map((d) => `<div class="cal-dow">${d}</div>`).join("");
-  html += `<div class="cal-day muted">29</div><div class="cal-day muted">30</div>`;
-  for (let i = 1; i <= 31; i++) {
-    const cls = i === 8 ? "today" : [12, 18, 24].includes(i) ? "event" : "";
-    html += `<div class="cal-day ${cls}">${i}</div>`;
+  for (let i = firstDow - 1; i >= 0; i--) {
+    html += `<div class="cal-day muted">${prevMonthDays - i}</div>`;
+  }
+  for (let i = 1; i <= daysInMonth; i++) {
+    const cls = i === today ? "today" : eventDays.has(i) ? "event" : "";
+    html += `<div class="cal-day ${cls}" style="cursor:pointer;" data-view-link="calendar-todo">${i}</div>`;
   }
   document.getElementById("miniCal").innerHTML = html;
+
+  const evBox = document.getElementById("miniCalEvents");
+  if (evBox) {
+    upcoming.sort((a, b) => a.date.localeCompare(b.date));
+    evBox.innerHTML = upcoming.length
+      ? upcoming.slice(0, 3).map((u) => `<div><strong>${u.date}:</strong> ${u.title}</div>`).join("")
+      : `<div style="color:var(--ink-muted);">No upcoming events this month.</div>`;
+  }
 }
 
 function renderQuickLinks() {
@@ -679,6 +782,15 @@ function switchView(viewName) {
     "manage-syllabus-status",
     "lesson",
     "topic",
+    "calendar-todo",
+    "annual-calendar",
+    "holiday-type",
+    "add-homework",
+    "daily-assignment",
+    "upload-content",
+    "content-share-list",
+    "video-tutorial",
+    "content-type",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -712,6 +824,12 @@ function switchView(viewName) {
     window.renderCommunicateView(viewName);
   } else if (["copy-old-lessons", "manage-lesson-plan", "manage-syllabus-status", "lesson", "topic"].includes(viewName) && window.renderLessonPlanView) {
     window.renderLessonPlanView(viewName);
+  } else if (["calendar-todo", "annual-calendar", "holiday-type"].includes(viewName) && window.renderCalendarModuleView) {
+    window.renderCalendarModuleView(viewName);
+  } else if (["add-homework", "daily-assignment"].includes(viewName) && window.renderHomeworkView) {
+    window.renderHomeworkView(viewName);
+  } else if (["upload-content", "content-share-list", "video-tutorial", "content-type"].includes(viewName) && window.renderDownloadCenterView) {
+    window.renderDownloadCenterView(viewName);
   } else if (viewName === "dashboard") {
     if (window.refreshDashboard) window.refreshDashboard();
   } else if (viewName !== "dashboard" && window.renderStudentView) {
@@ -731,6 +849,29 @@ const CS_ICONS = {
 window.csActionBtn = function (type, tip, attrs = "") {
   const cls = type === "del" ? "icon-btn danger" : "icon-btn";
   return `<button class="${cls}" type="button" data-tip="${tip}" ${attrs}>${CS_ICONS[type] || ""}</button>`;
+};
+
+window.csCloseModal = function () {
+  document.getElementById("csSharedModalBackdrop")?.remove();
+};
+
+window.csOpenModal = function (title, bodyHtml, wide = false) {
+  window.csCloseModal();
+  const wrap = document.createElement("div");
+  wrap.className = "modal-backdrop";
+  wrap.id = "csSharedModalBackdrop";
+  wrap.innerHTML = `
+    <div class="modal-card" style="max-width:${wide ? "820px" : "580px"};width:95vw;max-height:88vh;display:flex;flex-direction:column;">
+      <div class="panel-head" style="border-bottom:1px solid var(--border);flex-shrink:0;">
+        <div class="panel-title">${String(title ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+        <button class="btn btn-sm" type="button" id="csCloseModalBtn">Close</button>
+      </div>
+      <div class="panel-body" style="overflow-y:auto;">${bodyHtml}</div>
+    </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector("#csCloseModalBtn").onclick = window.csCloseModal;
+  wrap.onclick = (e) => { if (e.target === wrap) window.csCloseModal(); };
+  return wrap;
 };
 
 function showToast(msg) {

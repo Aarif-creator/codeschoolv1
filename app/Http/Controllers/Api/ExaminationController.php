@@ -219,7 +219,7 @@ class ExaminationController extends Controller
                     'exam_id' => $exam->id,
                     'subject_name' => $row['subject_name'],
                     'subject_code' => $row['subject_code'] ?? null,
-                    'date_from' => $row['date_from'] ?: null,
+                    'date_from' => ! empty($row['date_from']) ? $row['date_from'] : null,
                     'time_from' => $row['time_from'] ?? null,
                     'duration' => $row['duration'] ?? 120,
                     'room_no' => $row['room_no'] ?? null,
@@ -443,6 +443,7 @@ class ExaminationController extends Controller
 
         $exam = Exam::with('group')->findOrFail($examId);
         $examType = $exam->group?->exam_type ?? 'General Purpose (Pass/Fail)';
+        $isGpa = $examType === 'GPA Grading System';
         $subjects = ExamSubject::where('exam_id', $exam->id)->orderBy('date_from')->orderBy('id')->get();
         $grades = ExamGrade::where('exam_type', $examType)->orderByDesc('percent_from')->get();
         $divisions = ExamDivision::orderByDesc('percent_from')->get();
@@ -454,33 +455,9 @@ class ExaminationController extends Controller
             ->orderBy('id')
             ->get();
 
-        $rows = $examStudents->map(function ($es) use ($subjects, $grades, $divisions, $exam) {
-            $totalObtained = 0.0;
-            $totalMax = 0.0;
-            $allPassed = true;
-            $subjectMarks = [];
-
-            foreach ($subjects as $sub) {
-                $m = $es->marks->firstWhere('exam_subject_id', $sub->id);
-                $absent = (bool) ($m?->is_absent ?? false);
-                $val = ($m && ! $absent && $m->marks !== null) ? (float) $m->marks : 0.0;
-                $totalMax += (float) $sub->max_marks;
-                $totalObtained += $val;
-                if ($absent || $m === null || $val < (float) $sub->min_marks) {
-                    $allPassed = false;
-                }
-                $subjectMarks[$sub->id] = [
-                    'marks' => $m?->marks,
-                    'is_absent' => $absent,
-                    'passed' => ! $absent && $m !== null && $val >= (float) $sub->min_marks,
-                ];
-            }
-
-            $pct = $totalMax > 0 ? round(($totalObtained / $totalMax) * 100, 2) : 0.0;
-            if ($exam->group?->exam_type === 'Average Passing' && $exam->passing_percentage !== null) {
-                $allPassed = $pct >= (float) $exam->passing_percentage;
-            }
-
+        $rows = $examStudents->map(function ($es) use ($subjects, $grades, $divisions, $exam, $isGpa) {
+            $computed = $this->computeStudentExamMetrics($es, $subjects, $grades, $exam, $isGpa);
+            $pct = $computed['percent'];
             $grade = $grades->first(fn ($g) => $pct >= (float) $g->percent_from && $pct <= (float) $g->percent_upto);
             $division = $divisions->first(fn ($d) => $pct >= (float) $d->percent_upto && $pct <= (float) $d->percent_from);
 
@@ -496,24 +473,181 @@ class ExaminationController extends Controller
                 'class_name' => $es->student?->class_name,
                 'section' => $es->student?->section,
                 'photo' => $es->student?->photo,
-                'subject_marks' => $subjectMarks,
-                'total_obtained' => round($totalObtained, 2),
-                'total_max' => round($totalMax, 2),
+                'subject_marks' => $computed['subject_marks'],
+                'total_obtained' => $computed['total_obtained'],
+                'total_max' => $computed['total_max'],
                 'percent' => $pct,
+                'gpa' => $computed['gpa'],
+                'total_credit_hours' => $computed['total_credit_hours'],
                 'grade' => $grade?->name ?? '—',
                 'grade_point' => $grade?->grade_point ?? 0,
                 'division' => $division?->name ?? '—',
                 'rank' => $es->rank,
-                'result' => $allPassed ? 'Pass' : 'Fail',
+                'result' => $computed['passed'] ? 'Pass' : 'Fail',
                 'teacher_remark' => $es->teacher_remark ?? '',
             ];
         })->values();
 
+        $consolidated = $this->buildConsolidatedResults($exam, $examStudents, $grades, $isGpa);
+
         return response()->json([
             'exam' => $exam,
+            'is_gpa' => $isGpa,
             'subjects' => $subjects,
             'rows' => $rows,
+            'consolidated' => $consolidated,
         ]);
+    }
+
+    private function computeStudentExamMetrics(ExamStudent $es, $subjects, $grades, Exam $exam, bool $isGpa): array
+    {
+        $totalObtained = 0.0;
+        $totalMax = 0.0;
+        $totalCreditHours = 0.0;
+        $totalQualityPoints = 0.0;
+        $allPassed = true;
+        $subjectMarks = [];
+
+        foreach ($subjects as $sub) {
+            $m = $es->marks->firstWhere('exam_subject_id', $sub->id);
+            $absent = (bool) ($m?->is_absent ?? false);
+            $val = ($m && ! $absent && $m->marks !== null) ? (float) $m->marks : 0.0;
+            $totalMax += (float) $sub->max_marks;
+            $totalObtained += $val;
+            if ($absent || $m === null || $val < (float) $sub->min_marks) {
+                $allPassed = false;
+            }
+
+            $subPct = (float) $sub->max_marks > 0 ? ($val / (float) $sub->max_marks) * 100 : 0.0;
+            $subGrade = $grades->first(fn ($g) => $subPct >= (float) $g->percent_from && $subPct <= (float) $g->percent_upto);
+            $subPoint = (! $absent && $m !== null) ? (float) ($subGrade?->grade_point ?? 0.0) : 0.0;
+            $creditHours = (float) ($sub->credit_hours ?? 0.0);
+            $qualityPoint = round($subPoint * $creditHours, 2);
+
+            if ($isGpa) {
+                $totalCreditHours += $creditHours;
+                $totalQualityPoints += $qualityPoint;
+            }
+
+            $subjectMarks[$sub->id] = [
+                'marks' => $m?->marks,
+                'is_absent' => $absent,
+                'passed' => ! $absent && $m !== null && $val >= (float) $sub->min_marks,
+                'grade' => $subGrade?->name ?? '—',
+                'grade_point' => $subPoint,
+                'credit_hours' => $creditHours,
+                'quality_point' => $qualityPoint,
+            ];
+        }
+
+        $pct = $totalMax > 0 ? round(($totalObtained / $totalMax) * 100, 2) : 0.0;
+        if ($exam->group?->exam_type === 'Average Passing' && $exam->passing_percentage !== null) {
+            $allPassed = $pct >= (float) $exam->passing_percentage;
+        }
+
+        $gpa = ($isGpa && $totalCreditHours > 0) ? round($totalQualityPoints / $totalCreditHours, 2) : 0.0;
+
+        return [
+            'subject_marks' => $subjectMarks,
+            'total_obtained' => round($totalObtained, 2),
+            'total_max' => round($totalMax, 2),
+            'percent' => $pct,
+            'gpa' => $gpa,
+            'total_credit_hours' => round($totalCreditHours, 2),
+            'passed' => $allPassed,
+        ];
+    }
+
+    private function buildConsolidatedResults(Exam $exam, $examStudents, $grades, bool $isGpa): ?array
+    {
+        $connections = ExamConnection::where('exam_group_id', $exam->exam_group_id)
+            ->with('exam.group')
+            ->orderBy('id')
+            ->get();
+
+        if ($connections->count() < 2 || ! $connections->contains('exam_id', $exam->id)) {
+            return null;
+        }
+
+        $studentIds = $examStudents->pluck('student_id')->all();
+        if (empty($studentIds)) {
+            return null;
+        }
+
+        $connExamIds = $connections->pluck('exam_id')->all();
+        $subjectsByExam = ExamSubject::whereIn('exam_id', $connExamIds)->get()->groupBy('exam_id');
+        $studentsByExam = ExamStudent::with('marks')
+            ->whereIn('exam_id', $connExamIds)
+            ->whereIn('student_id', $studentIds)
+            ->get()
+            ->groupBy('exam_id');
+
+        $totalWeightage = (float) $connections->sum('weightage');
+        $examsMeta = $connections->map(fn ($c) => [
+            'exam_id' => $c->exam_id,
+            'name' => $c->exam?->name ?? 'Exam #'.$c->exam_id,
+            'weightage' => (float) $c->weightage,
+        ])->values()->all();
+
+        $rows = $examStudents->map(function ($es) use ($connections, $subjectsByExam, $studentsByExam, $grades, $isGpa, $totalWeightage, $exam) {
+            $perExam = [];
+            $combinedPercent = 0.0;
+            $cgpaSum = 0.0;
+            $allPassed = true;
+
+            foreach ($connections as $conn) {
+                $cExam = $conn->exam;
+                $cSubjects = $subjectsByExam->get($conn->exam_id, collect());
+                $cEs = $studentsByExam->get($conn->exam_id, collect())->firstWhere('student_id', $es->student_id);
+                $weightage = (float) $conn->weightage;
+
+                if ($cEs && $cExam && $cSubjects->isNotEmpty()) {
+                    $metrics = $this->computeStudentExamMetrics($cEs, $cSubjects, $grades, $cExam, $isGpa);
+                    $examPct = $metrics['percent'];
+                    $examGpa = $metrics['gpa'];
+                    if (! $metrics['passed']) {
+                        $allPassed = false;
+                    }
+                    $weightedPct = $totalWeightage > 0 ? round(($examPct * $weightage) / 100, 2) : round($examPct / $connections->count(), 2);
+                    $combinedPercent += $weightedPct;
+                    $cgpaSum += $totalWeightage > 0 ? ($examGpa * $weightage) / 100 : $examGpa / $connections->count();
+
+                    $perExam[$conn->exam_id] = [
+                        'total_obtained' => $metrics['total_obtained'],
+                        'total_max' => $metrics['total_max'],
+                        'percent' => $examPct,
+                        'weighted_percent' => $weightedPct,
+                        'gpa' => $examGpa,
+                    ];
+                } else {
+                    $allPassed = false;
+                    $perExam[$conn->exam_id] = null;
+                }
+            }
+
+            $combinedPercent = round($combinedPercent, 2);
+            $cgpa = round($cgpaSum, 2);
+            if ($exam->group?->exam_type === 'Average Passing' && $exam->passing_percentage !== null) {
+                $allPassed = $combinedPercent >= (float) $exam->passing_percentage;
+            }
+            $combinedGrade = $grades->first(fn ($g) => $combinedPercent >= (float) $g->percent_from && $combinedPercent <= (float) $g->percent_upto);
+
+            return [
+                'student_id' => $es->student_id,
+                'admission_no' => $es->student?->admission_no,
+                'student_name' => trim(($es->student?->first_name ?? '').' '.($es->student?->last_name ?? '')),
+                'per_exam' => $perExam,
+                'combined_percent' => $combinedPercent,
+                'cgpa' => $cgpa,
+                'grade' => $combinedGrade?->name ?? '—',
+                'result' => $allPassed ? 'Pass' : 'Fail',
+            ];
+        })->values();
+
+        return [
+            'exams' => $examsMeta,
+            'rows' => $rows,
+        ];
     }
 
     // --- Grades & Divisions ---

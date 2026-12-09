@@ -1,5 +1,5 @@
-// Exact Smart School v7.3 permission groups & categories (30 modules, 244 features, 528 slots)
-window.SMART_SCHOOL_PERMISSIONS = [
+// CodeSchool Role Permissions Matrix (30 modules, 244 features, 528 slots)
+window.ROLE_PERMISSIONS = [
   {
     "module": "Student Information",
     "features": [

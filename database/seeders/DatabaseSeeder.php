@@ -74,6 +74,7 @@ class DatabaseSeeder extends Seeder
             AcademicsSeeder::class,
             HrSeeder::class,
             ExaminationSeeder::class,
+            CalendarHomeworkDownloadSeeder::class,
         ]);
     }
 }

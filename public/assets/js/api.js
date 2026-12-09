@@ -451,6 +451,13 @@
       }
       if (typeof renderDashboard === "function") renderDashboard();
       if (typeof renderLedger === "function") renderLedger();
+      if (typeof renderCalendar === "function") renderCalendar(data?.calendarHolidays || [], data?.calendarEvents || []);
+      const badge = document.getElementById("todoCountBadge");
+      if (badge && data) {
+        const cnt = Number(data.pendingTodoCount || 0);
+        badge.textContent = cnt;
+        badge.style.display = cnt > 0 ? "inline-flex" : "none";
+      }
     } catch (_) { }
   }
   window.refreshDashboard = hydrateDashboard;

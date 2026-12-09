@@ -23,7 +23,7 @@
     admitFormFiles: {},
     marksheetFormFiles: {},
     scheduleFilter: { groupId: "", examId: "", rows: [] },
-    resultFilter: { groupId: "", examId: "", session: "", className: "", section: "", subjects: [], rows: [] },
+    resultFilter: { groupId: "", examId: "", session: "", className: "", section: "", isGpa: false, subjects: [], rows: [], consolidated: null },
     printAdmit: { groupId: "", examId: "", session: "", className: "", section: "", templateId: "", students: [], selectedIds: [] },
     printMarksheet: { groupId: "", examId: "", session: "", className: "", section: "", templateId: "", rows: [], subjects: [], selectedIds: [] },
     search: {},
@@ -450,10 +450,12 @@
   }
 
   async function openExamSubjectsModal(exam, container) {
+    const group = ex.examGroups.find((g) => String(g.id) === String(exam.exam_group_id));
+    const isGpa = group?.exam_type === "GPA Grading System";
     const res = await csApi(`/api/examinations/exams/${exam.id}/subjects`);
     let rows = res.items || [];
     if (!rows.length) {
-      rows = [{ subject_name: "", subject_code: "", date_from: "", time_from: "08:00:00", duration: 120, room_no: "100", max_marks: 100, min_marks: 33 }];
+      rows = [{ subject_name: "", subject_code: "", date_from: "", time_from: "08:00:00", duration: 120, room_no: "100", max_marks: 100, min_marks: 33, credit_hours: isGpa ? 1 : "" }];
     }
 
     const modal = openModal(`Exam Subjects — ${exam.name}`, `<div id="exSubWrap"></div>`, true);
@@ -464,7 +466,7 @@
         </div>
         <div style="overflow-x:auto;">
           <table class="table">
-            <thead><tr><th>Subject</th><th>Code</th><th>Date From</th><th>Start Time</th><th>Duration (min)</th><th>Room</th><th>Max Marks</th><th>Min Marks</th><th></th></tr></thead>
+            <thead><tr><th>Subject</th><th>Code</th><th>Date From</th><th>Start Time</th><th>Duration (min)</th><th>Room</th>${isGpa ? "<th>Credit Hours</th>" : ""}<th>Max Marks</th><th>Min Marks</th><th></th></tr></thead>
             <tbody>
               ${rows.map((r, i) => `
                 <tr data-idx="${i}">
@@ -474,6 +476,7 @@
                   <td><input class="field-input" data-f="time_from" value="${esc(r.time_from || "08:00:00")}" style="width:90px;" /></td>
                   <td><input class="field-input" type="number" data-f="duration" value="${esc(r.duration ?? 120)}" style="width:72px;" /></td>
                   <td><input class="field-input" data-f="room_no" value="${esc(r.room_no || "")}" style="width:72px;" /></td>
+                  ${isGpa ? `<td><input class="field-input" type="number" step="0.5" min="0" data-f="credit_hours" value="${esc(r.credit_hours ?? 1)}" style="width:78px;" /></td>` : ""}
                   <td><input class="field-input" type="number" step="0.01" data-f="max_marks" value="${esc(r.max_marks ?? 100)}" style="width:78px;" /></td>
                   <td><input class="field-input" type="number" step="0.01" data-f="min_marks" value="${esc(r.min_marks ?? 33)}" style="width:78px;" /></td>
                   <td><button class="btn btn-sm" type="button" data-del-sub="${i}">&times;</button></td>
@@ -494,7 +497,7 @@
         tr.querySelector("[data-del-sub]").onclick = () => { rows.splice(idx, 1); draw(); };
       });
       modal.querySelector("#addSubRowBtn").onclick = () => {
-        rows.push({ subject_name: "", subject_code: "", date_from: "", time_from: "08:00:00", duration: 120, room_no: "100", max_marks: 100, min_marks: 33 });
+        rows.push({ subject_name: "", subject_code: "", date_from: "", time_from: "08:00:00", duration: 120, room_no: "100", max_marks: 100, min_marks: 33, credit_hours: isGpa ? 1 : "" });
         draw();
       };
       modal.querySelector("#saveExSubsBtn").onclick = async () => {
@@ -763,8 +766,8 @@
             <thead>
               <tr>
                 <th>Admission No</th><th>Roll Number</th><th>Student Name</th><th>Class</th>
-                ${f.subjects.map((s) => `<th>${esc(s.subject_name)} (${Number(s.min_marks)}/${Number(s.max_marks)})</th>`).join("")}
-                <th>Grand Total</th><th>Percent (%)</th><th>Rank</th><th>Result</th>
+                ${f.subjects.map((s) => `<th>${esc(s.subject_name)} (${Number(s.min_marks)}/${Number(s.max_marks)})${f.isGpa ? `<div style="font-size:11px;font-weight:500;color:var(--muted);">GP × CH (${Number(s.credit_hours || 0)})</div>` : ""}</th>`).join("")}
+                ${f.isGpa ? `<th>Rank</th><th>GPA / Grade</th>` : `<th>Grand Total</th><th>Percent (%)</th><th>Rank</th><th>Result</th>`}
               </tr>
             </thead>
             <tbody>
@@ -777,22 +780,61 @@
                   ${f.subjects.map((s) => {
                     const sm = r.subject_marks?.[s.id];
                     if (!sm) return `<td>—</td>`;
+                    if (f.isGpa) {
+                      return `<td>${sm.is_absent ? `<span class="badge">ABS</span>` : `${sm.grade_point} × ${sm.credit_hours} = <strong>${sm.quality_point}</strong>`}</td>`;
+                    }
                     return `<td>${sm.is_absent ? `<span class="badge">ABS</span>` : esc(sm.marks ?? "—")}</td>`;
                   }).join("")}
-                  <td class="num">${r.total_obtained} / ${r.total_max}</td>
-                  <td class="num">${r.percent}% (${esc(r.grade)})</td>
-                  <td class="num">${r.rank ?? "—"}</td>
-                  <td><span class="badge ${r.result === "Pass" ? "b-paid" : "b-due"}">${esc(r.result)}</span></td>
-                </tr>`).join("") : `<tr><td colspan="${8 + f.subjects.length}" style="text-align:center;padding:24px;color:var(--muted);">Select criteria and click Search to load results.</td></tr>`}
+                  ${f.isGpa
+                    ? `<td class="num">${r.rank ?? "—"}</td><td class="num"><strong>${r.gpa}</strong> [${esc(r.grade)}]</td>`
+                    : `<td class="num">${r.total_obtained} / ${r.total_max}</td>
+                       <td class="num">${r.percent}% (${esc(r.grade)})</td>
+                       <td class="num">${r.rank ?? "—"}</td>
+                       <td><span class="badge ${r.result === "Pass" ? "b-paid" : "b-due"}">${esc(r.result)}</span></td>`}
+                </tr>`).join("") : `<tr><td colspan="${(f.isGpa ? 6 : 8) + f.subjects.length}" style="text-align:center;padding:24px;color:var(--muted);">Select criteria and click Search to load results.</td></tr>`}
             </tbody>
           </table>
         </div>
-      </div>`;
+      </div>
+      ${f.consolidated?.rows?.length ? `
+      <div class="panel" style="margin-top:20px;">
+        <div class="panel-head">
+          <div class="panel-title">Consolidated Linked-Exam Result</div>
+        </div>
+        <div class="panel-body" style="padding:0;overflow-x:auto;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Admission No</th><th>Student Name</th>
+                ${f.consolidated.exams.map((ce) => `<th>${esc(ce.name)} (${ce.weightage}%)</th>`).join("")}
+                <th>${f.isGpa ? "CGPA" : "Combined (%)"}</th><th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${f.consolidated.rows.map((cr) => `
+                <tr>
+                  <td>${esc(cr.admission_no)}</td>
+                  <td><strong>${esc(cr.student_name)}</strong></td>
+                  ${f.consolidated.exams.map((ce) => {
+                    const pe = cr.per_exam?.[ce.exam_id];
+                    if (!pe) return `<td>N/A</td>`;
+                    return f.isGpa
+                      ? `<td class="num">${pe.gpa}</td>`
+                      : `<td class="num">${pe.total_obtained}/${pe.total_max} (${pe.percent}%)</td>`;
+                  }).join("")}
+                  <td class="num"><strong>${f.isGpa ? cr.cgpa : `${cr.combined_percent}%`}</strong> (${esc(cr.grade)})</td>
+                  <td><span class="badge ${cr.result === "Pass" ? "b-paid" : "b-due"}">${esc(cr.result)}</span></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>` : ""}`;
 
     container.querySelector("#resGrp").onchange = (e) => {
       f.groupId = e.target.value;
       f.examId = "";
       f.rows = [];
+      f.consolidated = null;
       renderExamResult(container);
     };
     container.querySelector("#resEx").onchange = (e) => { f.examId = e.target.value; };
@@ -803,8 +845,10 @@
       if (!f.groupId || !f.examId || !f.className) return showToast("Please select Exam Group, Exam, and Class");
       const q = new URLSearchParams({ exam_id: f.examId, class_name: f.className, section: f.section });
       const res = await csApi(`/api/examinations/results?${q}`);
+      f.isGpa = Boolean(res.is_gpa);
       f.subjects = res.subjects || [];
       f.rows = res.rows || [];
+      f.consolidated = res.consolidated || null;
       renderExamResult(container);
     };
     container.querySelector("#resCsvBtn").onclick = () => {

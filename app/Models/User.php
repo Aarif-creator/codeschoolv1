@@ -23,6 +23,27 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
+    public function hasAnyPermission(array $permissions): bool
+    {
+        $role = $this->role;
+        if (! $role) {
+            return false;
+        }
+
+        if ($role->name === 'Super Admin') {
+            return true;
+        }
+
+        $perms = $role->perms ?? [];
+        foreach ($permissions as $perm) {
+            if (! empty($perms[$perm])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Get the attributes that should be cast.
      *

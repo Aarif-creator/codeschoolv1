@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,7 +13,8 @@ class LessonPlanApiTest extends TestCase
 
     public function test_lesson_plan_full_crud_copy_and_syllabus_comments(): void
     {
-        $user = User::factory()->create();
+        $role = Role::firstOrCreate(['name' => 'Super Admin'], ['type' => 'System', 'locked' => true, 'perms' => []]);
+        $user = User::factory()->create(['role_id' => $role->id]);
 
         $boot = $this->actingAs($user)->getJson('/api/lesson-plan/bootstrap')->assertOk()->json();
         $this->assertNotEmpty($boot['lessons']);

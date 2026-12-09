@@ -61,6 +61,13 @@
             <span class="pulse"></span>
             <span class="num" id="onlineTop">42 users • 18 staff online</span>
           </div>
+          <button class="icon-btn" type="button" data-view-link="calendar-todo" data-tip="Calendar" aria-label="Calendar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </button>
+          <button class="icon-btn" type="button" data-view-link="calendar-todo" data-tip="To Do List" aria-label="To Do List" style="position:relative;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span id="todoCountBadge" style="display:none;position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10.5px;font-weight:700;align-items:center;justify-content:center;">0</span>
+          </button>
           <button class="btn" id="themeBtn" type="button">Dark</button>
           <button class="btn btn-primary" type="button" data-view-link="collect-fees">+ Collect Fee</button>
         </div>
@@ -205,17 +212,13 @@
           </div>
 
           <div class="panel">
-            <div class="panel-head">
+            <div class="panel-head" style="cursor:pointer;" data-view-link="calendar-todo" title="Open Calendar &amp; To Do List">
               <div class="panel-title">Annual Calendar</div>
-              <span class="panel-sub">December 2026</span>
+              <span class="panel-sub" id="miniCalMonthLabel"></span>
             </div>
             <div class="panel-body">
               <div class="cal-grid" id="miniCal"></div>
-              <div class="cal-events">
-                <div><strong>Dec 12:</strong> Parent-Teacher Meeting</div>
-                <div><strong>Dec 18:</strong> Term 2 Examinations Begin</div>
-                <div><strong>Dec 24:</strong> Winter Break Starts</div>
-              </div>
+              <div class="cal-events" id="miniCalEvents"></div>
             </div>
           </div>
         </section>
@@ -306,6 +309,15 @@
         <div id="view-manage-syllabus-status" hidden></div>
         <div id="view-lesson" hidden></div>
         <div id="view-topic" hidden></div>
+        <div id="view-calendar-todo" hidden></div>
+        <div id="view-annual-calendar" hidden></div>
+        <div id="view-holiday-type" hidden></div>
+        <div id="view-add-homework" hidden></div>
+        <div id="view-daily-assignment" hidden></div>
+        <div id="view-upload-content" hidden></div>
+        <div id="view-content-share-list" hidden></div>
+        <div id="view-video-tutorial" hidden></div>
+        <div id="view-content-type" hidden></div>
       </main>
     </div>
   </div>
@@ -340,5 +352,8 @@
   <script defer src="assets/js/examinations-views.js?v=4"></script>
   <script defer src="assets/js/communicate-views.js?v=1"></script>
   <script defer src="assets/js/lesson-plan-views.js?v=1"></script>
+  <script defer src="assets/js/calendar-views.js?v=1"></script>
+  <script defer src="assets/js/homework-views.js?v=1"></script>
+  <script defer src="assets/js/download-center-views.js?v=1"></script>
 </body>
 </html>

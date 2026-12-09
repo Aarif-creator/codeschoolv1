@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ExamConnection extends Model
 {
@@ -11,4 +12,9 @@ class ExamConnection extends Model
     protected $casts = [
         'weightage' => 'float',
     ];
+
+    public function exam(): BelongsTo
+    {
+        return $this->belongsTo(Exam::class);
+    }
 }

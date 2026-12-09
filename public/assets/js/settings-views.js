@@ -4,7 +4,7 @@ const PERM_ACTIONS = ["view", "add", "edit", "delete"];
 
 const toKey = (str) => str.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
-const PERMISSION_MODULES = window.SMART_SCHOOL_PERMISSIONS || ADMIN_MENU.filter((g) => g.title !== "Dashboard").map((g) => ({
+const PERMISSION_MODULES = window.ROLE_PERMISSIONS || ADMIN_MENU.filter((g) => g.title !== "Dashboard").map((g) => ({
   module: g.title,
   features: g.items.map((item) => {
     const label = typeof item === "string" ? item : item.label;

@@ -405,7 +405,7 @@ input[type="checkbox"], input[type="radio"] {
 .meta-up { color: var(--emerald); }
 .meta-warn { color: var(--orange); }
 
-/* 2. Smart School Ratio Strip (Fees Awaiting, Converted Leads, Leaves, Present) */
+/* 2. Ratio Strip (Fees Awaiting, Converted Leads, Leaves, Present) */
 .ratio-strip {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -804,7 +804,7 @@ table .icon-btn.danger:hover,
 .switch input:checked + .switch-slider { background: var(--brand); }
 .switch input:checked + .switch-slider::before { transform: translateX(20px); }
 
-/* Student Information Views (EduDash craft + Smart School fields) */
+/* Student Information Views */
 .filter-bar {
   display: grid;
   grid-template-columns: 180px 150px 1fr auto;

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdmissionEnquiry;
+use App\Models\AnnualHoliday;
+use App\Models\CalendarEvent;
 use App\Models\FinanceEntry;
 use App\Models\FinanceHead;
 use App\Models\HrPayroll;
@@ -15,6 +17,7 @@ use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\StudentFee;
 use App\Models\StudentLeave;
+use App\Models\TodoItem;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -194,6 +197,9 @@ class DashboardController extends Controller
             'incomeSlices' => $incomeSlices,
             'expenseSlices' => $expenseSlices,
             'ledger' => $ledger,
+            'calendarHolidays' => AnnualHoliday::with('holidayType:id,name')->orderBy('from_date')->get(),
+            'calendarEvents' => CalendarEvent::whereIn('event_type', ['public', 'sameforall', 'protected'])->orderBy('start_at')->get(),
+            'pendingTodoCount' => TodoItem::where('is_completed', false)->count(),
         ]);
     }
 }

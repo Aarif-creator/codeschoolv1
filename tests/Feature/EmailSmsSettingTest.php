@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -13,7 +14,8 @@ class EmailSmsSettingTest extends TestCase
 
     public function test_email_and_sms_settings_are_private_when_guest_and_dispatch_when_configured(): void
     {
-        $user = User::factory()->create();
+        $role = Role::firstOrCreate(['name' => 'Super Admin'], ['type' => 'System', 'locked' => true, 'perms' => []]);
+        $user = User::factory()->create(['role_id' => $role->id]);
 
         $this->actingAs($user)->putJson('/api/settings/emailSetting', [
             'payload' => ['email_type' => 'smtp', 'smtp_server' => 'smtp.example.com', 'smtp_port' => '587', 'smtp_password' => 'secret'],
