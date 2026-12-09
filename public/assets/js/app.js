@@ -77,7 +77,21 @@ const ADMIN_MENU = [
   },
   { title: "QR Code Attendance", icon: "qr", items: ["Attendance", "Setting"] },
   { title: "CBSE Examination", icon: "file", items: ["Exam", "Exam Schedule", "Print Marksheet", "Assign Observation", "Template"] },
-  { title: "Examinations", icon: "file", items: ["Exam Group", "Exam Schedule", "Exam Result", "Design Admit Card", "Print Admit Card", "Marks Grade"] },
+  {
+    title: "Examinations",
+    icon: "file",
+    items: [
+      { label: "Exam Group", view: "exam-group" },
+      { label: "Exam Schedule", view: "exam-schedule" },
+      { label: "Exam Result", view: "exam-result" },
+      { label: "Design Admit Card", view: "design-admit-card" },
+      { label: "Print Admit Card", view: "print-admit-card" },
+      { label: "Design Marksheet", view: "design-marksheet" },
+      { label: "Print Marksheet", view: "print-marksheet" },
+      { label: "Marks Grade", view: "marks-grade" },
+      { label: "Marks Division", view: "marks-division" },
+    ],
+  },
   { title: "Attendance", icon: "check", items: ["Student Attendance", "Approve Leave", "Attendance By Date"] },
   { title: "Online Examinations", icon: "rss", items: ["Online Exam", "Question Bank"] },
   { title: "Academics", icon: "book", items: ["Class Timetable", "Teachers Timetable", "Assign Class Teacher", "Promote Students", "Subject Group", "Subjects", "Class", "Sections"] },
@@ -565,6 +579,15 @@ function switchView(viewName) {
     "department",
     "designation",
     "disabled-staff",
+    "exam-group",
+    "exam-schedule",
+    "exam-result",
+    "design-admit-card",
+    "print-admit-card",
+    "design-marksheet",
+    "print-marksheet",
+    "marks-grade",
+    "marks-division",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -592,6 +615,8 @@ function switchView(viewName) {
     window.renderAcademicsView(viewName);
   } else if (["staff-directory", "staff-attendance", "payroll", "approve-leave-request", "apply-leave", "leave-type", "teachers-rating", "department", "designation", "disabled-staff"].includes(viewName) && window.renderHrView) {
     window.renderHrView(viewName);
+  } else if (["exam-group", "exam-schedule", "exam-result", "design-admit-card", "print-admit-card", "design-marksheet", "print-marksheet", "marks-grade", "marks-division"].includes(viewName) && window.renderExaminationsView) {
+    window.renderExaminationsView(viewName);
   } else if (viewName !== "dashboard" && window.renderStudentView) {
     window.renderStudentView(viewName);
   }

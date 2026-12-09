@@ -285,6 +285,15 @@
         <div id="view-department" hidden></div>
         <div id="view-designation" hidden></div>
         <div id="view-disabled-staff" hidden></div>
+        <div id="view-exam-group" hidden></div>
+        <div id="view-exam-schedule" hidden></div>
+        <div id="view-exam-result" hidden></div>
+        <div id="view-design-admit-card" hidden></div>
+        <div id="view-print-admit-card" hidden></div>
+        <div id="view-design-marksheet" hidden></div>
+        <div id="view-print-marksheet" hidden></div>
+        <div id="view-marks-grade" hidden></div>
+        <div id="view-marks-division" hidden></div>
       </main>
     </div>
   </div>
@@ -316,5 +325,6 @@
   <script src="assets/js/attendance-views.js?v=1"></script>
   <script src="assets/js/academics-views.js?v=1"></script>
   <script src="assets/js/hr-views.js?v=1"></script>
+  <script src="assets/js/examinations-views.js?v=1"></script>
 </body>
 </html>

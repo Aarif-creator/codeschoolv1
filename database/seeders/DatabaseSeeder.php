@@ -73,6 +73,7 @@ class DatabaseSeeder extends Seeder
             AttendanceSeeder::class,
             AcademicsSeeder::class,
             HrSeeder::class,
+            ExaminationSeeder::class,
         ]);
     }
 }
