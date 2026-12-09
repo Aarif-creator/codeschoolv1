@@ -146,7 +146,20 @@ const ADMIN_MENU = [
       { label: "Disabled Staff", view: "disabled-staff" },
     ],
   },
-  { title: "Communicate", icon: "msg", items: ["Notice Board", "Send Email", "Send SMS", "Email / SMS Log", "Whatsapp Messaging", "Email Template", "SMS Template"] },
+  {
+    title: "Communicate",
+    icon: "msg",
+    items: [
+      { label: "Notice Board", view: "notice-board" },
+      { label: "Send Email", view: "send-email" },
+      { label: "Send SMS", view: "send-sms" },
+      { label: "Email / SMS Log", view: "email-sms-log" },
+      { label: "Schedule Email SMS Log", view: "schedule-email-sms-log" },
+      { label: "Login Credentials Send", view: "login-credentials-send" },
+      { label: "Email Template", view: "email-template" },
+      { label: "SMS Template", view: "sms-template" },
+    ],
+  },
   { title: "Download Center", icon: "dl", items: ["Upload/Share Content", "Content Share List", "Video Tutorial", "Content Type"] },
   { title: "Homework", icon: "edit", items: ["Add Homework", "Daily Assignment"] },
   { title: "Library", icon: "book", items: ["Book List", "Issue - Return", "Add Student", "Add Staff Member"] },
@@ -491,11 +504,16 @@ function renderLedger() {
         <td>${r.type}</td>
         <td class="num"><strong>${r.amount}</strong></td>
         <td><span class="badge ${badge[r.status]}">${r.status}</span></td>
-        <td style="text-align:right"><button class="btn btn-sm" type="button" data-soon="${r.status === "Paid" ? "Receipt " + r.id : "Collect " + r.id}">${r.status === "Paid" ? "Receipt" : "Collect"}</button></td>
+        <td style="text-align:right"><button class="btn btn-sm" type="button" data-ledger-collect="${r.studentId || ""}">${r.status === "Paid" ? "Receipt" : "Collect"}</button></td>
       </tr>`
         )
         .join("")
     : `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted)">No matching records</td></tr>`;
+  document.querySelectorAll("[data-ledger-collect]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      switchView("collect-fees");
+    })
+  );
 }
 
 function renderCalendar() {
@@ -636,6 +654,14 @@ function switchView(viewName) {
     "print-marksheet",
     "marks-grade",
     "marks-division",
+    "notice-board",
+    "send-email",
+    "send-sms",
+    "email-sms-log",
+    "schedule-email-sms-log",
+    "login-credentials-send",
+    "email-template",
+    "sms-template",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -665,6 +691,10 @@ function switchView(viewName) {
     window.renderHrView(viewName);
   } else if (["exam-group", "exam-schedule", "exam-result", "design-admit-card", "print-admit-card", "design-marksheet", "print-marksheet", "marks-grade", "marks-division"].includes(viewName) && window.renderExaminationsView) {
     window.renderExaminationsView(viewName);
+  } else if (["notice-board", "send-email", "send-sms", "email-sms-log", "schedule-email-sms-log", "login-credentials-send", "email-template", "sms-template"].includes(viewName) && window.renderCommunicateView) {
+    window.renderCommunicateView(viewName);
+  } else if (viewName === "dashboard") {
+    if (window.refreshDashboard) window.refreshDashboard();
   } else if (viewName !== "dashboard" && window.renderStudentView) {
     window.renderStudentView(viewName);
   }

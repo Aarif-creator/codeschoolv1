@@ -8,6 +8,7 @@ use App\Models\OnlineAdmission;
 use App\Models\Student;
 use App\Models\StudentCategory;
 use App\Models\StudentHouse;
+use App\Services\NotificationDispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,17 @@ class StudentController extends Controller
     {
         $attrs = $this->validateStudent($request);
         $student = Student::create($attrs);
+
+        NotificationDispatcher::dispatch('student_admission', [
+            'student_name' => trim($student->first_name.' '.$student->last_name),
+            'class' => $student->class_name,
+            'section' => $student->section,
+            'admission_no' => $student->admission_no,
+            'current_session_name' => date('Y').'-'.substr((string) (date('Y') + 1), -2),
+        ], [
+            'student' => $student->email ?: $student->mobile ?: $student->admission_no,
+            'guardian' => $student->guardian_email ?: $student->guardian_phone ?: $student->guardian_name,
+        ]);
 
         return response()->json(['student' => $student->toFrontendArray()], 201);
     }

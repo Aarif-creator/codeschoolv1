@@ -209,8 +209,8 @@
           <div class="panel-head" style="justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${["profile", "payroll", "leaves", "attendance", "documents", "timeline"].map((t) =>
-                `<button class="btn btn-sm ${profileTab === t ? "btn-primary" : ""}" type="button" data-ap-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`
-              ).join("")}
+      `<button class="btn btn-sm ${profileTab === t ? "btn-primary" : ""}" type="button" data-ap-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`
+    ).join("")}
             </div>
             <div style="display:flex;gap:8px;">
               <button class="icon-btn" type="button" id="apEditBtn" data-tip="Edit Profile" aria-label="Edit Profile">
@@ -318,7 +318,7 @@
           perms: r.perms && !Array.isArray(r.perms) ? r.perms : {},
         }));
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   async function hydrateSettings() {
@@ -351,6 +351,32 @@
         if (settings.theme?.mode) document.documentElement.setAttribute("data-theme", settings.theme.mode);
         if (settings.theme?.primaryColor) document.documentElement.style.setProperty("--brand", settings.theme.primaryColor);
       }
+      if (typeof systemSettingsState !== "undefined") {
+        if (Array.isArray(settings.notifications) && settings.notifications.length) {
+          const byId = new Map(settings.notifications.map((n) => [Number(n.id), n]));
+          systemSettingsState.notifications = systemSettingsState.notifications.map((def) => {
+            const saved = byId.get(Number(def.id));
+            return saved
+              ? {
+                ...def,
+                ...saved,
+                dest: { ...def.dest, ...(saved.dest || {}) },
+                rec: { ...def.rec, ...(saved.rec || {}) },
+                displayDest: def.displayDest,
+                displayRec: def.displayRec,
+              }
+              : def;
+          });
+        }
+        if (Array.isArray(settings.sessions) && settings.sessions.length) {
+          systemSettingsState.sessions = settings.sessions;
+          if (typeof ssSyncSessionTopbar === "function") ssSyncSessionTopbar();
+        }
+        if (settings.whatsappMessaging && typeof settings.whatsappMessaging === "object") {
+          if (settings.whatsappMessaging.meta) Object.assign(systemSettingsState.whatsappConfig.meta, settings.whatsappMessaging.meta);
+          if (settings.whatsappMessaging.twilio) Object.assign(systemSettingsState.whatsappConfig.twilio, settings.whatsappMessaging.twilio);
+        }
+      }
       if (settings.modules && typeof MODULES_CATALOG !== "undefined") {
         ["system", "student", "parent"].forEach((tab) => {
           if (!Array.isArray(settings.modules[tab])) return;
@@ -360,7 +386,7 @@
         if (typeof renderSidebar === "function") renderSidebar();
         if (typeof renderQuickLinks === "function") renderQuickLinks();
       }
-    } catch (_) {}
+    } catch (_) { }
   }
 
   async function hydrateStudents() {
@@ -372,7 +398,7 @@
       if (Array.isArray(data.houses)) studentState.houses = data.houses;
       if (Array.isArray(data.reasons)) studentState.reasons = data.reasons;
       if (Array.isArray(data.onlineAdmissions)) studentState.onlineAdmissions = data.onlineAdmissions;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   async function hydrateFees() {
@@ -397,8 +423,28 @@
       if (data.quickFees && typeof data.quickFees === "object") {
         feesState.quickFees.assigned = data.quickFees;
       }
-    } catch (_) {}
+    } catch (_) { }
   }
+
+  async function hydrateDashboard() {
+    try {
+      const data = await csApi("/api/dashboard");
+      if (data && typeof BRANCH_DATA !== "undefined" && BRANCH_DATA.main) {
+        if (Array.isArray(data.kpis)) BRANCH_DATA.main.kpis = data.kpis;
+        if (Array.isArray(data.ratios)) BRANCH_DATA.main.ratios = data.ratios;
+        if (data.attendance) BRANCH_DATA.main.attendance = data.attendance;
+        if (Array.isArray(data.monthlyBars)) BRANCH_DATA.main.monthlyBars = data.monthlyBars;
+        if (Array.isArray(data.incomeSlices)) BRANCH_DATA.main.incomeSlices = data.incomeSlices;
+        if (Array.isArray(data.expenseSlices)) BRANCH_DATA.main.expenseSlices = data.expenseSlices;
+      }
+      if (data && Array.isArray(data.ledger) && typeof LEDGER_ROWS !== "undefined") {
+        LEDGER_ROWS.splice(0, LEDGER_ROWS.length, ...data.ledger);
+      }
+      if (typeof renderDashboard === "function") renderDashboard();
+      if (typeof renderLedger === "function") renderLedger();
+    } catch (_) { }
+  }
+  window.refreshDashboard = hydrateDashboard;
 
   window.addEventListener("DOMContentLoaded", async () => {
     const userBox = document.querySelector(".sidebar-user");
@@ -420,8 +466,8 @@
       if (res.ok) {
         const data = await res.json();
         applyAuthUser(data.user);
-        await Promise.all([hydrateRoles(), hydrateStudents(), hydrateFees()]);
+        await Promise.all([hydrateRoles(), hydrateStudents(), hydrateFees(), hydrateDashboard()]);
       }
-    } catch (_) {}
+    } catch (_) { }
   });
 })();

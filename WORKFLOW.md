@@ -60,11 +60,18 @@
   - Migrated & seeded `exam_groups`, `exams`, `exam_connections`, `exam_subjects`, `exam_students`, `exam_marks`, `exam_grades`, `exam_divisions`, `exam_admit_cards`, `exam_marksheets`; built `ExaminationController` (`/api/examinations/*`) & `public/assets/js/examinations-views.js` (Exam Group + Exam List, New/Edit Exam, Link Exams, Assign Students, Exam Subjects, Exam Marks, Teacher Remark, Generate Rank, Exam Schedule, Exam Result, Design/Print Admit Card & Marksheet, Marks Grade, Marks Division).
   - Wired `Front Office`, `Attendance`, `Academics`, and `Human Resource` sidebar links in `app.js`; fixed `.input` dark-mode styling & `color-scheme: dark`, `.icon-btn` sizing/centering, `.split-grid`, `csApi` JSON body serialization in `api.js`, plus upload/IDOR/ranking/grade-boundary fixes in `ExaminationController.php`.
   - Passed live Chrome QA (`http://127.0.0.1:8090`, 0 console errors, 35/35 HTTP 200s, `+ New Exam` create & delete verified).
+- **Step 14 (Done):** **Live Dashboard, Notification Setting, Addon Permissions, Communicate Module & WhatsApp Automation:**
+  - **Notification Setting (`system-settings-views.js`):** Expanded to all **36 Smart School events** with per-event `displayDest`/`displayRec`, search bar, compact SVG `.icon-btn` Edit/View modals, and Laravel persistence via `PUT /api/settings/notifications`; also persisted `Session Setting` (with topbar sync), `Whatsapp Messaging`, and added `Payment Methods` UI.
+  - **Addon Permissions (`permissions-data.js`):** Added all **11 Smart School Addon permission groups** (`Behaviour Records`, `CBSE Examination`, `Gmeet Live Classes`, `Zoom Live Classes`, `Online Course`, `Multi Branch`, `QR Code Attendance`, `Quick Fees Create`, `Thermal Print`, `Two Factor Authenticator`, `Whatsapp Messaging`).
+  - **Live Dashboard (`DashboardController.php`, `/api/dashboard`):** Wired KPIs, Ratio Strip, Attendance breakdown, Monthly Bars & Session Fee Trend charts, Income/Expense Donuts, and Fee Ledger to live DB tables with auto-refresh.
+  - **Communicate Module (`2026_12_09_000011_create_communicate_tables.php`, `CommunicateController.php`, `communicate-views.js`):** Built all 8 screens full-stack (`Notice Board`, `Send Email`, `Send SMS`, `Email / SMS Log`, `Schedule Email SMS Log`, `Login Credentials Send`, `Email Template`, `SMS Template`).
+  - **Automated Dispatch (`NotificationDispatcher.php`):** Hooked `student_admission`, `fee_submission`, and `student_present/absent_attendance` to log auto-dispatches and send WhatsApp templates via **Meta Graph API `v27.0`** or **Twilio**.
+  - **UI Polish (`app.css`):** Brand-colored `.icon-btn` background with bolder SVG stroke (`2.35`).
 
-## Doing Next (Step 14+)
-1. **Examinations parity & RBAC:** Combine linked-exam weightages in `Exam Result`, expose `credit_hours` in `Exam Subjects` for GPA exams, and enforce per-role `roles.perms` checks on API routes.
-2. **UI icon/placeholder polish:** Swap remaining Unicode `✎`/`×` buttons to SVG `.icon-btn`s and improve `"e.g. ..."` placeholders in older modules (`Finance`, `HR`, `Academics`, `Front Office`).
-3. **Wire remaining System Setting screens** (`Session Setting`, `Notification Setting`, `Whatsapp Messaging`) and build remaining Admin modules (**Communicate**, **Homework**, **Lesson Plan**, etc.) full-stack.
+## Doing Next (Step 15+)
+1. **Email Setting & SMS Setting:** Build `Email Setting` (SMTP/Sendmail) & `SMS Setting` (Twilio, MSG91, Clickatell, Custom HTTP) and wire real Email/SMS transport into `NotificationDispatcher` & `CommunicateController`.
+2. **Examinations parity & RBAC:** Combine linked-exam weightages in `Exam Result`, expose `credit_hours` in `Exam Subjects` for GPA exams, and enforce per-role `roles.perms` checks on API routes.
+3. **Next Admin Modules & Oman Pay:** Build **Homework**, **Lesson Plan**, and wire **Oman Pay** into `Collect Fees` once user provides the Oman Pay GitHub code.
 4. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
 
 ## Notes to Remember in Next Chat

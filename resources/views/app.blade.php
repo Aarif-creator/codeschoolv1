@@ -294,6 +294,14 @@
         <div id="view-print-marksheet" hidden></div>
         <div id="view-marks-grade" hidden></div>
         <div id="view-marks-division" hidden></div>
+        <div id="view-notice-board" hidden></div>
+        <div id="view-send-email" hidden></div>
+        <div id="view-send-sms" hidden></div>
+        <div id="view-email-sms-log" hidden></div>
+        <div id="view-schedule-email-sms-log" hidden></div>
+        <div id="view-login-credentials-send" hidden></div>
+        <div id="view-email-template" hidden></div>
+        <div id="view-sms-template" hidden></div>
       </main>
     </div>
   </div>
@@ -326,5 +334,6 @@
   <script src="assets/js/academics-views.js?v=1"></script>
   <script src="assets/js/hr-views.js?v=1"></script>
   <script src="assets/js/examinations-views.js?v=4"></script>
+  <script src="assets/js/communicate-views.js?v=1"></script>
 </body>
 </html>

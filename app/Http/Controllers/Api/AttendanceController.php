@@ -8,6 +8,7 @@ use App\Models\AcademicSection;
 use App\Models\Student;
 use App\Models\StudentAttendance;
 use App\Models\StudentLeave;
+use App\Services\NotificationDispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -98,6 +99,30 @@ class AttendanceController extends Controller
                 );
             }
         });
+
+        $students = Student::whereIn('id', collect($data['records'])->pluck('student_id'))->get()->keyBy('id');
+        foreach ($data['records'] as $rec) {
+            if (! in_array($rec['status'], ['Present', 'Absent'], true)) {
+                continue;
+            }
+            $stu = $students->get($rec['student_id']);
+            if (! $stu) {
+                continue;
+            }
+            $event = $rec['status'] === 'Present' ? 'student_present_attendance' : 'student_absent_attendance';
+            NotificationDispatcher::dispatch($event, [
+                'student_name' => trim($stu->first_name.' '.$stu->last_name),
+                'admission_no' => $stu->admission_no,
+                'date' => $data['date'],
+                'in_time' => $rec['entry_time'] ?? '',
+                'subject_name' => 'Daily',
+                'subject_code' => '',
+                'subject_type' => '',
+            ], [
+                'student' => $stu->email ?: $stu->mobile ?: $stu->admission_no,
+                'guardian' => $stu->guardian_email ?: $stu->guardian_phone ?: $stu->guardian_name,
+            ]);
+        }
 
         return response()->json(['ok' => true]);
     }

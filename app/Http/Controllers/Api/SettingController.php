@@ -12,7 +12,7 @@ class SettingController extends Controller
     private const ALLOWED_GROUPS = [
         'general', 'logos', 'loginBgs', 'theme', 'mobile', 'panel', 'fees',
         'idGen', 'attendance', 'gdrive', 'whatsapp', 'chat', 'maintenance',
-        'misc', 'modules',
+        'misc', 'modules', 'notifications', 'sessions', 'whatsappMessaging',
     ];
 
     public function index(): JsonResponse

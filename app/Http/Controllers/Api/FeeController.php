@@ -9,7 +9,9 @@ use App\Models\FeeMaster;
 use App\Models\FeeType;
 use App\Models\OfflinePayment;
 use App\Models\Setting;
+use App\Models\Student;
 use App\Models\StudentFee;
+use App\Services\NotificationDispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -81,6 +83,22 @@ class FeeController extends Controller
                     'paid_date' => $row['paidDate'] ?? '',
                 ]
             );
+        }
+
+        $paidSum = collect($data['items'])->sum(fn ($r) => (float) ($r['paid'] ?? 0));
+        if ($paidSum > 0 && ($stu = Student::find($studentId))) {
+            NotificationDispatcher::dispatch('fee_submission', [
+                'fee_amount' => number_format($paidSum, 2),
+                'student_name' => trim($stu->first_name.' '.$stu->last_name),
+                'class' => $stu->class_name,
+                'section' => $stu->section,
+                'fee_group_name' => 'School Fees',
+                'type' => $data['items'][0]['name'] ?? 'Tuition',
+                'invoice_id' => $data['items'][0]['paymentId'] ?? ('INV-'.$studentId),
+            ], [
+                'student' => $stu->email ?: $stu->mobile ?: $stu->admission_no,
+                'guardian' => $stu->guardian_email ?: $stu->guardian_phone ?: $stu->guardian_name,
+            ]);
         }
 
         $ledger = StudentFee::where('student_id', $studentId)->orderBy('id')->get()->map->toFrontendArray();

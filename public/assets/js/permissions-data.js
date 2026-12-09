@@ -2141,5 +2141,142 @@ window.SMART_SCHOOL_PERMISSIONS = [
         ]
       }
     ]
+  },
+  {
+    "module": "Behaviour Records",
+    "features": [
+      { "key": "behaviour_records_assign_incident", "label": "Assign Incident", "actions": ["view", "add", "delete"] },
+      { "key": "behaviour_records_incident", "label": "Incidents", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "student_incident_report", "label": "Student Incident Report", "actions": ["view"] },
+      { "key": "student_behaviour_rank_report", "label": "Student Behaviour Rank Report", "actions": ["view"] },
+      { "key": "class_wise_rank_report", "label": "Class Wise Rank Report", "actions": ["view"] },
+      { "key": "class_section_wise_rank_report", "label": "Class Section Wise Rank Report", "actions": ["view"] },
+      { "key": "house_wise_rank_report", "label": "House Wise Rank Report", "actions": ["view"] },
+      { "key": "incident_wise_report", "label": "Incident Wise Report", "actions": ["view"] },
+      { "key": "behaviour_records_setting", "label": "Setting", "actions": ["view", "edit"] }
+    ]
+  },
+  {
+    "module": "CBSE Examination",
+    "features": [
+      { "key": "cbse_exam", "label": "CBSE Exam", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_schedule", "label": "Exam Schedule", "actions": ["view"] },
+      { "key": "cbse_exam_assign_view_student", "label": "Assign / View Student", "actions": ["view", "edit"] },
+      { "key": "cbse_exam_subjects", "label": "Subjects", "actions": ["view", "edit"] },
+      { "key": "cbse_exam_marks", "label": "Marks", "actions": ["view", "edit"] },
+      { "key": "cbse_exam_attendance", "label": "Attendance", "actions": ["view", "edit"] },
+      { "key": "cbse_exam_teacher_remark", "label": "Teacher Remark", "actions": ["view", "edit"] },
+      { "key": "cbse_exam_print_marksheet", "label": "Print Marksheet", "actions": ["view"] },
+      { "key": "cbse_exam_grade", "label": "Grade", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_assign_observation", "label": "Assign Observation", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_observation", "label": "Observation", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_observation_parameter", "label": "Observation Parameter", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_assessment", "label": "Assessment", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_term", "label": "Term", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_template", "label": "Template", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_link_exam", "label": "Link Exam", "actions": ["view"] },
+      { "key": "subject_marks_report", "label": "Subject Marks Report", "actions": ["view"] },
+      { "key": "template_marks_report", "label": "Template Marks Report", "actions": ["view"] },
+      { "key": "cbse_exam_setting", "label": "Setting", "actions": ["view"] },
+      { "key": "cbse_exam_generate_rank", "label": "Generate Rank", "actions": ["view"] },
+      { "key": "cbse_exam_admit_card", "label": "Design Admit Card", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "cbse_exam_print_admit_card", "label": "Print Admit Card", "actions": ["view"] },
+      { "key": "cbse_exam_category", "label": "Category", "actions": ["view", "add", "edit", "delete"] }
+    ]
+  },
+  {
+    "module": "Gmeet Live Classes",
+    "features": [
+      { "key": "gmeet_live_classes", "label": "Live Classes", "actions": ["view", "add", "delete"] },
+      { "key": "gmeet_live_meeting", "label": "Live Meeting", "actions": ["view", "add", "delete"] },
+      { "key": "gmeet_live_meeting_report", "label": "Live Meeting Report", "actions": ["view"] },
+      { "key": "gmeet_live_classes_report", "label": "Live Classes Report", "actions": ["view"] },
+      { "key": "gmeet_setting", "label": "Setting", "actions": ["view", "edit"] }
+    ]
+  },
+  {
+    "module": "Zoom Live Classes",
+    "features": [
+      { "key": "zoom_setting", "label": "Setting", "actions": ["view", "edit"] },
+      { "key": "zoom_live_classes", "label": "Live Classes", "actions": ["view", "add", "delete"] },
+      { "key": "zoom_live_meeting", "label": "Live Meeting", "actions": ["view", "add", "delete"] },
+      { "key": "zoom_live_meeting_report", "label": "Live Meeting Report", "actions": ["view"] },
+      { "key": "zoom_live_classes_report", "label": "Live Classes Report", "actions": ["view"] }
+    ]
+  },
+  {
+    "module": "Online Course",
+    "features": [
+      { "key": "online_course", "label": "Online Course", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "course_publish", "label": "Course Publish", "actions": ["view"] },
+      { "key": "online_course_section", "label": "Course Section", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_lesson", "label": "Course Lesson", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_quiz", "label": "Course Quiz", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_offline_payment", "label": "Offline Payment", "actions": ["view", "add"] },
+      { "key": "student_course_purchase_report", "label": "Student Course Purchase Report", "actions": ["view"] },
+      { "key": "course_sell_count_report", "label": "Course Sell Count Report", "actions": ["view"] },
+      { "key": "course_trending_report", "label": "Course Trending Report", "actions": ["view"] },
+      { "key": "course_complete_report", "label": "Course Complete Report", "actions": ["view"] },
+      { "key": "online_course_setting", "label": "Setting", "actions": ["view"] },
+      { "key": "course_rating_report", "label": "Course Rating Report", "actions": ["view", "delete"] },
+      { "key": "guest_report", "label": "Guest Report", "actions": ["view", "edit", "delete"] },
+      { "key": "course_category", "label": "Course Category", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_question_bank", "label": "Question Bank", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_question_tag", "label": "Question Tag", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_exam", "label": "Course Exam", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_assignment", "label": "Course Assignment", "actions": ["view", "add", "edit", "delete"] },
+      { "key": "online_course_add_questions_in_exam", "label": "Course Add Questions in Exam", "actions": ["view", "edit", "delete"] },
+      { "key": "online_course_evalute_assignment", "label": "Course Evaluate Assignment", "actions": ["view", "add"] },
+      { "key": "course_assignment_report", "label": "Course Assignment Report", "actions": ["view"] },
+      { "key": "course_exam_result_report", "label": "Course Exam Result Report", "actions": ["view"] },
+      { "key": "course_exam_report", "label": "Course Exam Report", "actions": ["view"] },
+      { "key": "course_exam_attempt_report", "label": "Course Exam Attempt Report", "actions": ["view"] },
+      { "key": "course_certificate_template", "label": "Course Certificate Template", "actions": ["view", "add", "edit", "delete"] }
+    ]
+  },
+  {
+    "module": "Multi Branch",
+    "features": [
+      { "key": "multi_branch_overview", "label": "Overview", "actions": ["view"] },
+      { "key": "multi_branch_daily_collection_report", "label": "Daily Collection Report", "actions": ["view"] },
+      { "key": "multi_branch_payroll", "label": "Payroll Report", "actions": ["view"] },
+      { "key": "multi_branch_income_report", "label": "Income Report", "actions": ["view"] },
+      { "key": "multi_branch_expense_report", "label": "Expense Report", "actions": ["view"] },
+      { "key": "multi_branch_user_log_report", "label": "User Log Report", "actions": ["view"] },
+      { "key": "multi_branch_setting", "label": "Setting", "actions": ["view"] },
+      { "key": "multi_branch_switch_branch", "label": "Switch Branch", "actions": ["view"] }
+    ]
+  },
+  {
+    "module": "QR Code Attendance",
+    "features": [
+      { "key": "qr_code_attendance", "label": "Attendance", "actions": ["view"] },
+      { "key": "qr_code_setting", "label": "Setting", "actions": ["view"] }
+    ]
+  },
+  {
+    "module": "Quick Fees Create",
+    "features": [
+      { "key": "quick_fees", "label": "Quick Fees Create", "actions": ["view", "add", "delete"] }
+    ]
+  },
+  {
+    "module": "Thermal Print",
+    "features": [
+      { "key": "thermal_print", "label": "Thermal Print", "actions": ["view"] }
+    ]
+  },
+  {
+    "module": "Two Factor Authenticator",
+    "features": [
+      { "key": "google_authenticate_setting", "label": "Setting", "actions": ["view"] },
+      { "key": "google_authenticate_setup_two_fa", "label": "Setup 2FA", "actions": ["view"] }
+    ]
+  },
+  {
+    "module": "Whatsapp Messaging",
+    "features": [
+      { "key": "whatsapp_messaging", "label": "Whatsapp Messaging", "actions": ["view"] }
+    ]
   }
 ];

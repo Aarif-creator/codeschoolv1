@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AcademicsController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CommunicateController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExaminationController;
 use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\FinanceController;
@@ -35,6 +37,24 @@ Route::prefix('api')->group(function () {
     Route::get('/settings', [SettingController::class, 'index']);
 
     Route::middleware('auth')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'summary']);
+
+        Route::prefix('communicate')->group(function () {
+            Route::get('/bootstrap', [CommunicateController::class, 'bootstrap']);
+            Route::post('/upload', [CommunicateController::class, 'upload']);
+            Route::post('/notices', [CommunicateController::class, 'storeNotice']);
+            Route::put('/notices/{notice}', [CommunicateController::class, 'updateNotice']);
+            Route::delete('/notices/{notice}', [CommunicateController::class, 'destroyNotice']);
+            Route::post('/notices/bulk-delete', [CommunicateController::class, 'bulkDeleteNotices']);
+            Route::post('/templates/{channel}', [CommunicateController::class, 'storeTemplate']);
+            Route::put('/templates/{template}', [CommunicateController::class, 'updateTemplate']);
+            Route::delete('/templates/{template}', [CommunicateController::class, 'destroyTemplate']);
+            Route::post('/send', [CommunicateController::class, 'sendMessage']);
+            Route::post('/logs/{log}/trigger', [CommunicateController::class, 'triggerScheduled']);
+            Route::delete('/logs/{log}', [CommunicateController::class, 'destroyLog']);
+            Route::post('/logs/bulk-delete', [CommunicateController::class, 'bulkDeleteLogs']);
+            Route::post('/credentials', [CommunicateController::class, 'sendCredentials']);
+        });
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
         Route::put('/auth/password', [AuthController::class, 'updatePassword']);
         Route::get('/roles', [RoleController::class, 'index']);
