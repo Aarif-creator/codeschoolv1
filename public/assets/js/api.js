@@ -475,7 +475,7 @@
       if (res.ok) {
         const data = await res.json();
         applyAuthUser(data.user);
-        await Promise.all([hydrateRoles(), hydrateStudents(), hydrateFees(), hydrateDashboard()]);
+        await Promise.all([hydrateDashboard(), hydrateRoles(), hydrateStudents(), hydrateFees()]);
       }
     } catch (_) { }
   });

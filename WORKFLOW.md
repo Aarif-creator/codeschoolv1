@@ -75,12 +75,16 @@
 - **Step 16 (Done):** **Lesson Plan Full-Stack (All 5 Screens) + Global Brand Icon Buttons:**
   - Migrated `lessons`, `lesson_topics`, `lesson_syllabi`; built `LessonPlanController` (`/api/lesson-plan/*`) and `public/assets/js/lesson-plan-views.js` (`Copy Old Lessons`, `Manage Lesson Plan` weekly grid + view/comments/edit modals, `Manage Syllabus Status` with `.switch` toggle bar, `Lesson`, `Topic`) (`LessonPlanApiTest` passing).
   - Added `window.csActionBtn()` in `app.js` and updated `front-office-views.js`, `academics-views.js`, `finance-views.js`, `hr-views.js`, and `fees-views.js` to use brand-colored `.icon-btn` SVG action buttons.
+- **Step 16.5 (Done):** **LCP Optimization & Self-Hosted Font:**
+  - Added `defer` to all 16 `<script>` tags in `app.blade.php` (reducing render-blocking requests from 18 to 1) and prioritized `hydrateDashboard()` first in `api.js`.
+  - Self-hosted `Plus Jakarta Sans` (`400–800` variable `.woff2`, ~27 KB) in `public/assets/fonts/plus-jakarta-sans.woff2` with `@font-face` (`font-display: swap`) in `app.css` and removed Google Fonts `<link>` tags.
 
 ## Doing Next (Step 17+)
 1. **Examinations parity & RBAC:** Combine linked-exam weightages in `Exam Result`, expose `credit_hours` in `Exam Subjects` for GPA exams, and enforce per-role `roles.perms` checks on API routes.
 2. **Next Admin Modules & Oman Pay:** Build **Homework**, **Annual Calendar**, **Download Center**, **Library**, **Inventory**, etc., and wire **Oman Pay** into `Collect Fees` once user provides the Oman Pay GitHub code.
 3. **User & Parent Panels** (Student Panel, Teacher Panel, Parent Panel) after Admin modules.
-4. **Release Packaging & `/install` Web Wizard (Final Pre-Release Step):** Extract-and-visit `domain.com/install` wizard checking PHP version & required extensions, DB host/name/user/pass setup (`.env` + migrations/seed), Admin account creation, purchase-code verification, and a package/update step (plus bundling `vendor/` / `aws/aws-sdk-php` for shared-hosting ZIP).
+4. **Final `/frontend-design` Polish Pass** after modules are complete.
+5. **Release Packaging & `/install` Web Wizard (Final Pre-Release Step):** Extract-and-visit `domain.com/install` wizard checking PHP version & required extensions, DB host/name/user/pass setup (`.env` + migrations/seed), Admin account creation, purchase-code verification, and a package/update step (plus bundling `vendor/` / `aws/aws-sdk-php` for shared-hosting ZIP).
 
 ## Notes to Remember in Next Chat
 - **At the start of every session, explicitly tell the user: "Using Ponytail (ultra)."**
