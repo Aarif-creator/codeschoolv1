@@ -13,8 +13,11 @@ use App\Http\Controllers\Api\FeeController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\FrontOfficeController;
 use App\Http\Controllers\Api\HomeworkController;
+use App\Http\Controllers\Api\HostelController;
 use App\Http\Controllers\Api\HrController;
+use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\LessonPlanController;
+use App\Http\Controllers\Api\LibraryController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\StudentController;
@@ -260,6 +263,56 @@ Route::prefix('api')->group(function () {
             Route::post('/videos', [DownloadCenterController::class, 'storeVideo'])->middleware('perm:video_tutorial.add');
             Route::put('/videos/{video}', [DownloadCenterController::class, 'updateVideo'])->middleware('perm:video_tutorial.edit');
             Route::delete('/videos/{video}', [DownloadCenterController::class, 'destroyVideo'])->middleware('perm:video_tutorial.delete');
+        });
+
+        Route::prefix('library')->group(function () {
+            Route::get('/bootstrap', [LibraryController::class, 'bootstrap'])->middleware('perm:books.view,issue_return.view,add_student.view,add_staff_member.view');
+            Route::post('/books', [LibraryController::class, 'storeBook'])->middleware('perm:books.add');
+            Route::put('/books/{book}', [LibraryController::class, 'updateBook'])->middleware('perm:books.edit');
+            Route::delete('/books/{book}', [LibraryController::class, 'destroyBook'])->middleware('perm:books.delete');
+            Route::get('/books/sample-csv', [LibraryController::class, 'sampleCsv'])->middleware('perm:books.add,import_book.view');
+            Route::post('/books/import', [LibraryController::class, 'importBooks'])->middleware('perm:books.add,import_book.view');
+            Route::post('/members', [LibraryController::class, 'addMember'])->middleware('perm:add_student.view,add_staff_member.view');
+            Route::delete('/members/{member}', [LibraryController::class, 'surrenderMember'])->middleware('perm:add_student.view,add_staff_member.view');
+            Route::get('/members/{member}/issues', [LibraryController::class, 'memberIssues'])->middleware('perm:issue_return.view');
+            Route::post('/members/{member}/issue', [LibraryController::class, 'issueBook'])->middleware('perm:issue_return.view');
+            Route::post('/issues/{issue}/return', [LibraryController::class, 'returnBook'])->middleware('perm:issue_return.view');
+        });
+
+        Route::prefix('inventory')->group(function () {
+            Route::get('/bootstrap', [InventoryController::class, 'bootstrap'])->middleware('perm:issue_item.view,item_stock.view,item.view,item_category.view,store.view,supplier.view');
+            Route::post('/upload', [InventoryController::class, 'uploadAttachment'])->middleware('perm:item_stock.add,item_stock.edit');
+            Route::post('/categories', [InventoryController::class, 'storeCategory'])->middleware('perm:item_category.add');
+            Route::put('/categories/{category}', [InventoryController::class, 'updateCategory'])->middleware('perm:item_category.edit');
+            Route::delete('/categories/{category}', [InventoryController::class, 'destroyCategory'])->middleware('perm:item_category.delete');
+            Route::post('/stores', [InventoryController::class, 'storeStore'])->middleware('perm:store.add');
+            Route::put('/stores/{store}', [InventoryController::class, 'updateStore'])->middleware('perm:store.edit');
+            Route::delete('/stores/{store}', [InventoryController::class, 'destroyStore'])->middleware('perm:store.delete');
+            Route::post('/suppliers', [InventoryController::class, 'storeSupplier'])->middleware('perm:supplier.add');
+            Route::put('/suppliers/{supplier}', [InventoryController::class, 'updateSupplier'])->middleware('perm:supplier.edit');
+            Route::delete('/suppliers/{supplier}', [InventoryController::class, 'destroySupplier'])->middleware('perm:supplier.delete');
+            Route::post('/items', [InventoryController::class, 'storeItem'])->middleware('perm:item.add');
+            Route::put('/items/{item}', [InventoryController::class, 'updateItem'])->middleware('perm:item.edit');
+            Route::delete('/items/{item}', [InventoryController::class, 'destroyItem'])->middleware('perm:item.delete');
+            Route::post('/stocks', [InventoryController::class, 'storeStock'])->middleware('perm:item_stock.add');
+            Route::put('/stocks/{stock}', [InventoryController::class, 'updateStock'])->middleware('perm:item_stock.edit');
+            Route::delete('/stocks/{stock}', [InventoryController::class, 'destroyStock'])->middleware('perm:item_stock.delete');
+            Route::post('/issues', [InventoryController::class, 'storeIssue'])->middleware('perm:issue_item.add');
+            Route::post('/issues/{issue}/return', [InventoryController::class, 'returnIssue'])->middleware('perm:issue_item.view,issue_item.edit');
+            Route::delete('/issues/{issue}', [InventoryController::class, 'destroyIssue'])->middleware('perm:issue_item.delete');
+        });
+
+        Route::prefix('hostel')->group(function () {
+            Route::get('/bootstrap', [HostelController::class, 'bootstrap'])->middleware('perm:hostel.view,room_type.view,hostel_rooms.view');
+            Route::post('/hostels', [HostelController::class, 'storeHostel'])->middleware('perm:hostel.add');
+            Route::put('/hostels/{hostel}', [HostelController::class, 'updateHostel'])->middleware('perm:hostel.edit');
+            Route::delete('/hostels/{hostel}', [HostelController::class, 'destroyHostel'])->middleware('perm:hostel.delete');
+            Route::post('/room-types', [HostelController::class, 'storeRoomType'])->middleware('perm:room_type.add');
+            Route::put('/room-types/{roomType}', [HostelController::class, 'updateRoomType'])->middleware('perm:room_type.edit');
+            Route::delete('/room-types/{roomType}', [HostelController::class, 'destroyRoomType'])->middleware('perm:room_type.delete');
+            Route::post('/rooms', [HostelController::class, 'storeRoom'])->middleware('perm:hostel_rooms.add');
+            Route::put('/rooms/{room}', [HostelController::class, 'updateRoom'])->middleware('perm:hostel_rooms.edit');
+            Route::delete('/rooms/{room}', [HostelController::class, 'destroyRoom'])->middleware('perm:hostel_rooms.delete');
         });
     });
 });

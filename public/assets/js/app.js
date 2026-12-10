@@ -196,11 +196,39 @@ const ADMIN_MENU = [
       { label: "Daily Assignment", view: "daily-assignment" },
     ],
   },
-  { title: "Library", icon: "book", items: ["Book List", "Issue - Return", "Add Student", "Add Staff Member"] },
-  { title: "Inventory", icon: "box", items: ["Issue Item", "Add Item Stock", "Add Item", "Item Category", "Item Store", "Item Supplier"] },
+  {
+    title: "Library",
+    icon: "book",
+    items: [
+      { label: "Book List", view: "book-list" },
+      { label: "Issue - Return", view: "issue-return" },
+      { label: "Add Student", view: "add-student" },
+      { label: "Add Staff Member", view: "add-staff-member" },
+    ],
+  },
+  {
+    title: "Inventory",
+    icon: "box",
+    items: [
+      { label: "Issue Item", view: "issue-item" },
+      { label: "Add Item Stock", view: "add-item-stock" },
+      { label: "Add Item", view: "add-item" },
+      { label: "Item Category", view: "item-category" },
+      { label: "Item Store", view: "item-store" },
+      { label: "Item Supplier", view: "item-supplier" },
+    ],
+  },
   { title: "Student CV", icon: "id", items: ["Build CV", "Download CV"] },
   { title: "Transport", icon: "bus", items: ["Fees Master", "Pickup Point", "Routes", "Vehicles", "Assign Vehicle", "Student Transport Fees"] },
-  { title: "Hostel", icon: "bed", items: ["Hostel Rooms", "Room Type", "Hostel"] },
+  {
+    title: "Hostel",
+    icon: "bed",
+    items: [
+      { label: "Hostel Rooms", view: "hostel-rooms" },
+      { label: "Room Type", view: "room-type" },
+      { label: "Hostel", view: "hostel" },
+    ],
+  },
   { title: "Certificate", icon: "award", items: ["Transfer Certificate", "Student Certificate", "Generate Certificate", "Student ID Card", "Staff ID Card"] },
   { title: "Front CMS", icon: "globe", items: ["Event", "Gallery", "News", "Media Manager", "Pages", "Menus", "Banner Images"] },
   { title: "Alumni", icon: "users", items: ["Manage Alumni", "Events"] },
@@ -791,6 +819,19 @@ function switchView(viewName) {
     "content-share-list",
     "video-tutorial",
     "content-type",
+    "book-list",
+    "issue-return",
+    "add-student",
+    "add-staff-member",
+    "issue-item",
+    "add-item-stock",
+    "add-item",
+    "item-category",
+    "item-store",
+    "item-supplier",
+    "hostel-rooms",
+    "room-type",
+    "hostel",
   ].forEach((v) => {
     const el = document.getElementById(`view-${v}`);
     if (el) el.hidden = v !== viewName;
@@ -830,6 +871,12 @@ function switchView(viewName) {
     window.renderHomeworkView(viewName);
   } else if (["upload-content", "content-share-list", "video-tutorial", "content-type"].includes(viewName) && window.renderDownloadCenterView) {
     window.renderDownloadCenterView(viewName);
+  } else if (["book-list", "issue-return", "add-student", "add-staff-member"].includes(viewName) && window.renderLibraryView) {
+    window.renderLibraryView(viewName);
+  } else if (["issue-item", "add-item-stock", "add-item", "item-category", "item-store", "item-supplier"].includes(viewName) && window.renderInventoryView) {
+    window.renderInventoryView(viewName);
+  } else if (["hostel-rooms", "room-type", "hostel"].includes(viewName) && window.renderHostelView) {
+    window.renderHostelView(viewName);
   } else if (viewName === "dashboard") {
     if (window.refreshDashboard) window.refreshDashboard();
   } else if (viewName !== "dashboard" && window.renderStudentView) {

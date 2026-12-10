@@ -318,6 +318,19 @@
         <div id="view-content-share-list" hidden></div>
         <div id="view-video-tutorial" hidden></div>
         <div id="view-content-type" hidden></div>
+        <div id="view-book-list" hidden></div>
+        <div id="view-issue-return" hidden></div>
+        <div id="view-add-student" hidden></div>
+        <div id="view-add-staff-member" hidden></div>
+        <div id="view-issue-item" hidden></div>
+        <div id="view-add-item-stock" hidden></div>
+        <div id="view-add-item" hidden></div>
+        <div id="view-item-category" hidden></div>
+        <div id="view-item-store" hidden></div>
+        <div id="view-item-supplier" hidden></div>
+        <div id="view-hostel-rooms" hidden></div>
+        <div id="view-room-type" hidden></div>
+        <div id="view-hostel" hidden></div>
       </main>
     </div>
   </div>
@@ -355,5 +368,8 @@
   <script defer src="assets/js/calendar-views.js?v=1"></script>
   <script defer src="assets/js/homework-views.js?v=1"></script>
   <script defer src="assets/js/download-center-views.js?v=1"></script>
+  <script defer src="assets/js/library-views.js?v=1"></script>
+  <script defer src="assets/js/inventory-views.js?v=1"></script>
+  <script defer src="assets/js/hostel-views.js?v=1"></script>
 </body>
 </html>
